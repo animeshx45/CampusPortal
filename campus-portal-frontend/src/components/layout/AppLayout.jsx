@@ -10,6 +10,7 @@ import {
   Menu,
   Moon,
   Search,
+  Send,
   Settings,
   Sun,
   Users,
@@ -17,6 +18,8 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
+import { useToast } from '../../context/ToastContext';
+import { feedbackApi } from '../../api/endpoints';
 import { ROLE_LABELS } from '../../models/entities';
 import ChatWidget from '../common/ChatWidget';
 import CampusPortalLogo from '../common/CampusPortalLogo';
@@ -32,11 +35,14 @@ const NAV_ITEMS = [
 export default function AppLayout() {
   const { user, logout } = useAuth();
   const { isDark, toggleTheme } = useTheme();
+  const toast = useToast();
   const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [globalSearch, setGlobalSearch] = useState('');
+  const [feedback, setFeedback] = useState('');
+  const [feedbackSending, setFeedbackSending] = useState(false);
   const searchInputRef = useRef(null);
 
   useEffect(() => {
@@ -74,6 +80,26 @@ export default function AppLayout() {
   const handleLogout = () => {
     logout();
     navigate('/login');
+  };
+
+  const handleFeedbackSubmit = async (e) => {
+    e.preventDefault();
+    const message = feedback.trim();
+    if (!message) return;
+    setFeedbackSending(true);
+    try {
+      await feedbackApi.send(message);
+      setFeedback('');
+      toast.success('Feedback sent! Thank you for sharing.');
+    } catch (err) {
+      toast.error(
+        err.response?.data?.message ||
+          (typeof err.response?.data === 'string' ? err.response.data : '') ||
+          'Could not send feedback. Please try again.'
+      );
+    } finally {
+      setFeedbackSending(false);
+    }
   };
 
   const displayName = user?.name || user?.email?.split('@')[0] || 'Campus User';
@@ -347,14 +373,44 @@ export default function AppLayout() {
               </ul>
             </div>
 
-            {/* Column 4: Contact Us */}
-            <div className="lg:col-span-2 space-y-3">
+            {/* Column 4: Contact Us & Feedback */}
+            <div className="col-span-2 sm:col-span-3 lg:col-span-2 space-y-3">
               <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-950 dark:text-white">
                 Contact Us
               </p>
               <ul className="space-y-2 text-[12.5px] text-zinc-500 dark:text-zinc-500">
                 <li><a href="mailto:rajuranjanxbkj@gmail.com" className="hover:text-zinc-950 dark:hover:text-white transition-colors">Email Support</a></li>
               </ul>
+
+              <form onSubmit={handleFeedbackSubmit} className="pt-2 space-y-2">
+                <label
+                  htmlFor="footer-feedback"
+                  className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-950 dark:text-white"
+                >
+                  Feedback
+                </label>
+                <div className="flex items-center gap-1.5">
+                  <input
+                    id="footer-feedback"
+                    type="text"
+                    required
+                    maxLength={300}
+                    value={feedback}
+                    onChange={(e) => setFeedback(e.target.value)}
+                    placeholder="Share feedback..."
+                    className="h-8 w-full min-w-0 px-2.5 rounded-lg bg-white dark:bg-[#0B0B0D] border border-zinc-200 dark:border-white/10 text-[12px] text-zinc-950 dark:text-white placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:border-zinc-400 dark:focus:border-white/30"
+                  />
+                  <button
+                    type="submit"
+                    disabled={feedbackSending || !feedback.trim()}
+                    aria-label="Send feedback"
+                    className="h-8 px-2.5 rounded-lg bg-zinc-950 text-white dark:bg-white dark:text-black text-[11.5px] font-semibold inline-flex items-center justify-center gap-1 shrink-0 hover:opacity-90 disabled:opacity-50 transition-opacity cursor-pointer"
+                  >
+                    <Send className="w-3 h-3" />
+                    <span>{feedbackSending ? '...' : 'Send'}</span>
+                  </button>
+                </div>
+              </form>
             </div>
           </div>
 

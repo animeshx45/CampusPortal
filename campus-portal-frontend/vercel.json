@@ -13,6 +13,10 @@
       "destination": "http://campusportal.arafanbxhwcnb9hz.malaysiawest.azurecontainer.io:5050/login/oauth2/:path*"
     },
     {
+      "source": "/feedback/:path*",
+      "destination": "http://campusportal.arafanbxhwcnb9hz.malaysiawest.azurecontainer.io:5050/feedback/:path*"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }

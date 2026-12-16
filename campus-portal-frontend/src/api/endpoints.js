@@ -57,6 +57,9 @@ export const API_URLS = {
     EVENTS: '/api/archives/events',
     PLACEMENTS: '/api/archives/placements',
   },
+  FEEDBACK: {
+    SEND: (message) => `/feedback/${encodeURIComponent(message)}`,
+  },
 };
 
 export const authApi = {
@@ -129,5 +132,9 @@ export const chatApi = {
 export const archivesApi = {
   getEvents: () => axiosClient.get(API_URLS.ARCHIVES.EVENTS),
   getPlacements: () => axiosClient.get(API_URLS.ARCHIVES.PLACEMENTS),
+};
+
+export const feedbackApi = {
+  send: (message) => axiosClient.post(API_URLS.FEEDBACK.SEND(message)),
 };
 
