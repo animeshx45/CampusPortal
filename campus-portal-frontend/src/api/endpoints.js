@@ -135,6 +135,7 @@ export const archivesApi = {
 };
 
 export const feedbackApi = {
-  send: (message) => axiosClient.post(API_URLS.FEEDBACK.SEND(message)),
+  send: (message, userPayload = {}) =>
+    axiosClient.post(API_URLS.FEEDBACK.SEND(message), userPayload),
 };
 

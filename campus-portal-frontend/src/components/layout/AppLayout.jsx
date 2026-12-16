@@ -91,7 +91,14 @@ export default function AppLayout() {
     if (!message) return;
     setFeedbackSending(true);
     try {
-      await feedbackApi.send(message);
+      await feedbackApi.send(message, {
+        name: user?.name || '',
+        email: user?.email || '',
+        role: user?.role || 'STUDENT',
+        branch: user?.branch || '',
+        cgpa: user?.cgpa ?? null,
+        graduation_year: user?.graduation_year ?? null,
+      });
       setFeedback('');
       setFeedbackOpen(false);
       toast.success('Feedback sent! Thank you for sharing.');
