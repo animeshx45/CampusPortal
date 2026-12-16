@@ -1,8 +1,9 @@
 import axios from 'axios';
 import { isJwtExpired } from '../utils/jwt';
 
-// Matches server.port=5050 in d:\campus_portal\src\main\resources\application.properties
-export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5050';
+// Matches server.port=5050 in application.properties; uses relative /api in prod so Vercel rewrites proxy to Azure
+export const API_BASE_URL =
+  import.meta.env.VITE_API_BASE_URL ?? (import.meta.env.PROD ? '' : 'http://localhost:5050');
 
 export const UNAUTHORIZED_EVENT = 'campus_portal_unauthorized';
 
