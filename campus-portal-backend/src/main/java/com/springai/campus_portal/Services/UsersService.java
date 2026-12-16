@@ -1,0 +1,97 @@
+package com.springai.campus_portal.Services;
+import com.springai.campus_portal.Enums.Role;
+import com.springai.campus_portal.Modals.PrincipalUsers;
+import com.springai.campus_portal.Modals.Users;
+import com.springai.campus_portal.Repository.UserRepo;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.stereotype.Service;
+@Service
+public class UsersService implements UserDetailsService {
+    @Autowired
+    private MailService mailService;
+    private BCryptPasswordEncoder encoder = new BCryptPasswordEncoder(12);
+    @Autowired
+    private UserRepo userRepo;
+    @Override
+    public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
+        Users existinguser = userRepo.findByEmail(email);
+        if (existinguser == null){
+            throw  new UsernameNotFoundException("User not Found 404!");
+        }
+        return new PrincipalUsers(existinguser);
+    }
+    public ResponseEntity<?> register(Users users) {
+        if(userRepo.findByEmail(users.getEmail()) != null){
+            return ResponseEntity.badRequest().body("Email already Exists");
+        }
+        else{
+            if (users.getRole() == null){
+                users.setRole(Role.STUDENT);
+            }
+            users.setPassword(encoder.encode(users.getPassword()));
+            userRepo.save(users);
+            mailService.sendMail(users.getEmail(),"Welcome to Campus Portal!","""
+Hello,
+
+Welcome to Campus Portal!
+
+We're excited to have you join our community. Your account has been successfully created and you can now access the platform.
+
+With Campus Portal, you can:
+• Discover and register for campus events
+• Stay updated with placement opportunities
+• Connect with college clubs and activities
+• Receive important announcements and notifications
+
+We look forward to helping you make the most of your campus experience.
+
+If you did not create this account, please contact our support team immediately.
+
+Best Regards,
+Campus Portal Team
+""");
+
+        }
+        return ResponseEntity.ok().body(users);
+    }
+    public ResponseEntity<Users> updateProfil(Users users) {
+        Users existingUsers = userRepo.findByEmail(users.getEmail());
+        existingUsers.setName(users.getName());
+        existingUsers.setBranch(users.getBranch());
+        existingUsers.setCgpa(users.getCgpa());
+        existingUsers.setGraduation_year(users.getGraduation_year());
+        userRepo.save(existingUsers);
+        return ResponseEntity.ok().body(existingUsers);
+    }
+    public ResponseEntity<String> updatePassword(Users users,String password,String newpassword) {
+        Users users1 = userRepo.findByEmail(users.getEmail());
+        boolean Matches = encoder.matches(password, users1.getPassword());
+        if (Matches){
+            users1.setPassword(encoder.encode(newpassword));
+            userRepo.save(users1);
+            return ResponseEntity.ok("Password Updated Scussfully");
+        }
+        return ResponseEntity.badRequest().body("OldPassword is Incorrect");
+    }
+    public ResponseEntity<?> getProfil(String email) {
+        Users user = userRepo.findByEmail(email);
+        if (user == null) {
+            return ResponseEntity.notFound().build();
+        }
+        Users safeUser = new Users(
+                user.getName(),
+                user.getEmail(),
+                null,
+                user.getBranch(),
+                user.getCgpa(),
+                user.getRole(),
+                user.getGraduation_year()
+        );
+        return ResponseEntity.ok(safeUser);
+    }
+}
