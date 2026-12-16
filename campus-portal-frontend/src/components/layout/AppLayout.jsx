@@ -8,6 +8,7 @@ import {
   LayoutGrid,
   LogOut,
   Menu,
+  MessageSquare,
   Moon,
   Search,
   Send,
@@ -23,6 +24,7 @@ import { feedbackApi } from '../../api/endpoints';
 import { ROLE_LABELS } from '../../models/entities';
 import ChatWidget from '../common/ChatWidget';
 import CampusPortalLogo from '../common/CampusPortalLogo';
+import Modal from '../common/Modal';
 
 const NAV_ITEMS = [
   { to: '/', label: 'Dashboard', icon: LayoutGrid, end: true },
@@ -41,6 +43,7 @@ export default function AppLayout() {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [globalSearch, setGlobalSearch] = useState('');
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [feedback, setFeedback] = useState('');
   const [feedbackSending, setFeedbackSending] = useState(false);
   const searchInputRef = useRef(null);
@@ -90,6 +93,7 @@ export default function AppLayout() {
     try {
       await feedbackApi.send(message);
       setFeedback('');
+      setFeedbackOpen(false);
       toast.success('Feedback sent! Thank you for sharing.');
     } catch (err) {
       toast.error(
@@ -374,43 +378,23 @@ export default function AppLayout() {
             </div>
 
             {/* Column 4: Contact Us & Feedback */}
-            <div className="col-span-2 sm:col-span-3 lg:col-span-2 space-y-3">
+            <div className="lg:col-span-2 space-y-3">
               <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-950 dark:text-white">
                 Contact Us
               </p>
               <ul className="space-y-2 text-[12.5px] text-zinc-500 dark:text-zinc-500">
                 <li><a href="mailto:rajuranjanxbkj@gmail.com" className="hover:text-zinc-950 dark:hover:text-white transition-colors">Email Support</a></li>
-              </ul>
-
-              <form onSubmit={handleFeedbackSubmit} className="pt-2 space-y-2">
-                <label
-                  htmlFor="footer-feedback"
-                  className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-950 dark:text-white"
-                >
-                  Feedback
-                </label>
-                <div className="flex items-center gap-1.5">
-                  <input
-                    id="footer-feedback"
-                    type="text"
-                    required
-                    maxLength={300}
-                    value={feedback}
-                    onChange={(e) => setFeedback(e.target.value)}
-                    placeholder="Share feedback..."
-                    className="h-8 w-full min-w-0 px-2.5 rounded-lg bg-white dark:bg-[#0B0B0D] border border-zinc-200 dark:border-white/10 text-[12px] text-zinc-950 dark:text-white placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:border-zinc-400 dark:focus:border-white/30"
-                  />
+                <li>
                   <button
-                    type="submit"
-                    disabled={feedbackSending || !feedback.trim()}
-                    aria-label="Send feedback"
-                    className="h-8 px-2.5 rounded-lg bg-zinc-950 text-white dark:bg-white dark:text-black text-[11.5px] font-semibold inline-flex items-center justify-center gap-1 shrink-0 hover:opacity-90 disabled:opacity-50 transition-opacity cursor-pointer"
+                    type="button"
+                    onClick={() => setFeedbackOpen(true)}
+                    className="inline-flex items-center gap-1.5 text-zinc-950 dark:text-white font-medium hover:underline cursor-pointer"
                   >
-                    <Send className="w-3 h-3" />
-                    <span>{feedbackSending ? '...' : 'Send'}</span>
+                    <MessageSquare className="w-3.5 h-3.5" />
+                    <span>Send Feedback</span>
                   </button>
-                </div>
-              </form>
+                </li>
+              </ul>
             </div>
           </div>
 
@@ -450,6 +434,55 @@ export default function AppLayout() {
           </form>
         </div>
       )}
+
+      {/* Feedback Modal */}
+      <Modal
+        isOpen={feedbackOpen}
+        onClose={() => setFeedbackOpen(false)}
+        title="Send Feedback"
+        subtitle="Share suggestions, bug reports, or ideas to improve CampusPortal."
+        maxWidth="max-w-md"
+      >
+        <form onSubmit={handleFeedbackSubmit} className="space-y-4">
+          <div>
+            <label className="syncra-field-label" htmlFor="modal-feedback">
+              Your Feedback
+            </label>
+            <textarea
+              id="modal-feedback"
+              rows={5}
+              required
+              maxLength={500}
+              value={feedback}
+              onChange={(e) => setFeedback(e.target.value)}
+              placeholder="Write your feedback here..."
+              className="w-full px-3 py-2.5 rounded-lg bg-zinc-50 dark:bg-[#111113] border border-zinc-200 dark:border-white/10 text-[13px] text-zinc-950 dark:text-white placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:border-zinc-400 dark:focus:border-white/30 resize-y min-h-[120px]"
+            />
+            <p className="text-[11px] text-zinc-400 dark:text-zinc-500 text-right mt-1">
+              {feedback.length} / 500
+            </p>
+          </div>
+
+          <div className="flex justify-end gap-2.5">
+            <button
+              type="button"
+              onClick={() => setFeedbackOpen(false)}
+              disabled={feedbackSending}
+              className="syncra-btn-ghost"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={feedbackSending || !feedback.trim()}
+              className="syncra-btn-primary inline-flex items-center gap-1.5"
+            >
+              <Send className="w-3.5 h-3.5" />
+              <span>{feedbackSending ? 'Sending...' : 'Send Feedback'}</span>
+            </button>
+          </div>
+        </form>
+      </Modal>
 
       {/* Floating CampusPortal AI Chatbot */}
       <ChatWidget />
