@@ -1,0 +1,205 @@
+import { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { Eye, EyeOff } from 'lucide-react';
+import CampusPortalLogo from '../components/common/CampusPortalLogo';
+import { useAuth } from '../context/AuthContext';
+import { BRANCH_OPTIONS, createEmptyUser, ROLES } from '../models/entities';
+
+export default function RegisterPage() {
+  const { register } = useAuth();
+  const navigate = useNavigate();
+
+  const [form, setForm] = useState(createEmptyUser());
+  const [showPassword, setShowPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+  const [success, setSuccess] = useState('');
+
+  const handleChange = (field, value) => {
+    setForm((prev) => ({ ...prev, [field]: value }));
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError('');
+    setSuccess('');
+    setLoading(true);
+    try {
+      await register({ ...form, role: ROLES.STUDENT });
+      setSuccess('Account created successfully! Redirecting to sign in...');
+      setTimeout(() => navigate('/login'), 1200);
+    } catch (err) {
+      setError(
+        (typeof err.response?.data === 'string' ? err.response.data : err.response?.data?.message) ||
+          'Registration failed. Check if the email already exists.'
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen campus-bg-pattern flex items-center justify-center p-4 py-10">
+      <div className="w-full max-w-[540px]">
+        <div className="flex justify-center mb-5">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white dark:bg-[#111113] border border-zinc-200 dark:border-white/10 text-[11.5px] text-zinc-600 dark:text-zinc-300">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(34,197,94,0.8)]" />
+            <span>CampusPortal — Campus &amp; Placement Hub</span>
+          </div>
+        </div>
+
+        <div className="flex justify-center mb-6">
+          <CampusPortalLogo size="lg" />
+        </div>
+
+        <div className="syncra-card overflow-hidden shadow-[0_20px_60px_-20px_rgba(0,0,0,0.65)]">
+          <div className="px-4 py-2.5 border-b border-zinc-200/80 dark:border-white/[0.08] bg-zinc-50/70 dark:bg-[#08080A] flex items-center justify-between">
+            <div className="flex items-center gap-1.5">
+              <span className="w-2.5 h-2.5 rounded-full bg-[#ff5f56]" />
+              <span className="w-2.5 h-2.5 rounded-full bg-[#ffbd2e]" />
+              <span className="w-2.5 h-2.5 rounded-full bg-[#27c93f]" />
+            </div>
+            <span className="text-[11px] font-medium text-zinc-400 dark:text-zinc-500">
+              Create Account
+            </span>
+            <span className="w-8" />
+          </div>
+
+          <div className="p-6 sm:p-7">
+            <div className="mb-5">
+              <h1 className="text-[18px] font-semibold text-zinc-950 dark:text-white">Create your account</h1>
+              <p className="text-[13px] text-zinc-500 dark:text-zinc-400 mt-1">
+                Create your account to explore campus events and placement drives.
+              </p>
+            </div>
+
+          {error && (
+            <div className="mb-4 p-3 rounded-lg bg-rose-50 border border-rose-200 text-[12.5px] text-rose-700 dark:bg-rose-950/40 dark:border-rose-900 dark:text-rose-300">
+              {error}
+            </div>
+          )}
+
+          {success && (
+            <div className="mb-4 p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-[12.5px] text-emerald-700 dark:bg-emerald-950/40 dark:border-emerald-900 dark:text-emerald-300">
+              {success}
+            </div>
+          )}
+
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <p className="syncra-section-label">Basic Info</p>
+
+            <div>
+              <label className="syncra-field-label">Full Name</label>
+              <input
+                type="text"
+                required
+                value={form.name}
+                onChange={(e) => handleChange('name', e.target.value)}
+                placeholder="Raju Kumar"
+                className="syncra-input"
+              />
+            </div>
+
+            <div>
+              <label className="syncra-field-label">Email Address</label>
+              <input
+                type="email"
+                required
+                value={form.email}
+                onChange={(e) => handleChange('email', e.target.value)}
+                placeholder="name@college.edu"
+                className="syncra-input"
+              />
+            </div>
+
+            <div>
+              <label className="syncra-field-label">Password</label>
+              <div className="relative">
+                <input
+                  type={showPassword ? 'text' : 'password'}
+                  required
+                  minLength={6}
+                  value={form.password}
+                  onChange={(e) => handleChange('password', e.target.value)}
+                  placeholder="Minimum 6 characters"
+                  className="syncra-input pr-10"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                >
+                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
+              </div>
+            </div>
+
+            <div className="pt-3 border-t border-slate-100 dark:border-white/[0.08]">
+              <p className="syncra-section-label mb-3">Academic Info (For Placement Eligibility)</p>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div>
+                  <label className="syncra-field-label">Branch</label>
+                  <select
+                    required
+                    value={form.branch}
+                    onChange={(e) => handleChange('branch', e.target.value)}
+                    className="syncra-input"
+                  >
+                    <option value="">Select</option>
+                    {BRANCH_OPTIONS.map((b) => (
+                      <option key={b} value={b}>
+                        {b}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="syncra-field-label">Current CGPA</label>
+                  <input
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    max="10"
+                    required
+                    value={form.cgpa}
+                    onChange={(e) => handleChange('cgpa', e.target.value)}
+                    placeholder="8.25"
+                    className="syncra-input"
+                  />
+                </div>
+                <div>
+                  <label className="syncra-field-label">Graduation Year</label>
+                  <input
+                    type="number"
+                    min="2024"
+                    max="2032"
+                    required
+                    value={form.graduation_year}
+                    onChange={(e) => handleChange('graduation_year', e.target.value)}
+                    placeholder="2027"
+                    className="syncra-input"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div className="pt-2">
+              <button type="submit" disabled={loading} className="syncra-btn-primary w-full">
+                {loading ? 'Creating account...' : 'Create Account'}
+              </button>
+            </div>
+          </form>
+
+          <p className="text-center text-[13px] text-slate-500 mt-5">
+            Already registered?{' '}
+            <Link to="/login" className="font-medium text-zinc-950 dark:text-white hover:underline">
+              Sign in
+            </Link>
+          </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
