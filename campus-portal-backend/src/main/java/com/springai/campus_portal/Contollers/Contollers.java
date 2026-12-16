@@ -32,8 +32,10 @@ public class Contollers {
     }
     @PostMapping("/api/auth/login")
     public String getlogin(@RequestBody Users users){
-        authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(users.getEmail(),users.getPassword()));
-        return jwtService.genereteTokens(users.getEmail());
+        Authentication auth = authenticationManager.authenticate(
+                new UsernamePasswordAuthenticationToken(users.getEmail().trim(), users.getPassword())
+        );
+        return jwtService.genereteTokens(auth.getName());
     }
     @DeleteMapping("/api/clubs")
     @PreAuthorize("hasRole('ADMIN')")

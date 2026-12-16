@@ -26,7 +26,7 @@ public class JWTService {
     }
     public boolean validateToken(String token, UserDetails userDetails) {
         String username = extractUsername(token);
-        return username.equals(userDetails.getUsername())
+        return username.equalsIgnoreCase(userDetails.getUsername())
                 && !isTokenExpired(token);
     }
     private boolean isTokenExpired(String token) {
