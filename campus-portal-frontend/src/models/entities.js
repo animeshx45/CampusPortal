@@ -35,7 +35,7 @@ export const CLUB_CATEGORIES = [
   'Entrepreneurship',
 ];
 
-export const BRANCH_OPTIONS = ['CSE', 'IT', 'ECE', 'EEE', 'MECH', 'CIVIL', 'CHE', 'MME'];
+export const BRANCH_OPTIONS = ['CSE', 'IT', 'ECE', 'EE', 'MECH', 'CIVIL', 'CHE', 'MME'];
 
 // Matches Modals/Users.java
 export const createEmptyUser = () => ({
