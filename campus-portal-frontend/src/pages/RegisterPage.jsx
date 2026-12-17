@@ -262,7 +262,7 @@ export default function RegisterPage() {
             </div>
 
             {otpSent && !otpVerified && (
-              <div className="space-y-1.5">
+              <div className="space-y-2">
                 <div className="flex items-center justify-between">
                   <label className="syncra-field-label mb-0" htmlFor="register-otp-0">
                     Verification Code
@@ -283,34 +283,34 @@ export default function RegisterPage() {
                   )}
                 </div>
 
-                <div className="flex items-center gap-2">
-                  <div className="grid grid-cols-6 gap-1.5 flex-1" onPaste={handleOtpPaste}>
-                    {otpDigits.map((digit, index) => (
-                      <input
-                        key={index}
-                        id={`register-otp-${index}`}
-                        ref={(el) => {
-                          otpRefs.current[index] = el;
-                        }}
-                        type="text"
-                        inputMode="numeric"
-                        maxLength={1}
-                        value={digit}
-                        onChange={(e) => handleOtpChange(index, e.target.value)}
-                        onKeyDown={(e) => handleOtpKeyDown(index, e)}
-                        aria-label={`OTP digit ${index + 1}`}
-                        className="h-9 w-full rounded-lg bg-white dark:bg-[#0B0B0D] border border-zinc-200 dark:border-white/10 text-center text-[14px] font-semibold text-zinc-950 dark:text-white focus:outline-none focus:border-zinc-950 dark:focus:border-white transition-colors"
-                      />
-                    ))}
-                  </div>
+                <div className="grid grid-cols-6 gap-2" onPaste={handleOtpPaste}>
+                  {otpDigits.map((digit, index) => (
+                    <input
+                      key={index}
+                      id={`register-otp-${index}`}
+                      ref={(el) => {
+                        otpRefs.current[index] = el;
+                      }}
+                      type="text"
+                      inputMode="numeric"
+                      maxLength={1}
+                      value={digit}
+                      onChange={(e) => handleOtpChange(index, e.target.value)}
+                      onKeyDown={(e) => handleOtpKeyDown(index, e)}
+                      aria-label={`OTP digit ${index + 1}`}
+                      className="syncra-input !px-0 text-center font-mono text-[15px] font-semibold"
+                    />
+                  ))}
+                </div>
 
+                <div className="flex justify-end">
                   <button
                     type="button"
                     onClick={handleVerifyOtp}
                     disabled={verifyingOtp || otpDigits.join('').length !== 6}
-                    className="syncra-btn-primary h-9 px-3.5 text-[12px] shrink-0"
+                    className="syncra-btn-secondary h-[32px] px-4 text-[12px]"
                   >
-                    {verifyingOtp ? '...' : 'Verify'}
+                    {verifyingOtp ? 'Verifying...' : 'Verify OTP'}
                   </button>
                 </div>
               </div>
