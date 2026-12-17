@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { CheckCircle2, Eye, EyeOff, Mail } from 'lucide-react';
 import CampusPortalLogo from '../components/common/CampusPortalLogo';
@@ -12,30 +12,77 @@ export default function RegisterPage() {
 
   const [form, setForm] = useState(createEmptyUser());
   const [showPassword, setShowPassword] = useState(false);
-  const [otp, setOtp] = useState('');
+  const [otpDigits, setOtpDigits] = useState(['', '', '', '', '', '']);
   const [otpSent, setOtpSent] = useState(false);
   const [otpVerified, setOtpVerified] = useState(false);
   const [sendingOtp, setSendingOtp] = useState(false);
   const [verifyingOtp, setVerifyingOtp] = useState(false);
+  const [resendSeconds, setResendSeconds] = useState(0);
   const [otpNotice, setOtpNotice] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
+  const otpRefs = useRef([]);
+
+  useEffect(() => {
+    if (resendSeconds <= 0) return undefined;
+    const timer = setInterval(() => {
+      setResendSeconds((prev) => (prev > 0 ? prev - 1 : 0));
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [resendSeconds]);
+
+  const formatTimer = (sec) => {
+    const mins = Math.floor(sec / 60);
+    const secs = sec % 60;
+    return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+  };
 
   const handleChange = (field, value) => {
     setForm((prev) => ({ ...prev, [field]: value }));
     if (field === 'email') {
       setOtpSent(false);
       setOtpVerified(false);
-      setOtp('');
+      setOtpDigits(['', '', '', '', '', '']);
+      setResendSeconds(0);
       setOtpNotice('');
     }
+  };
+
+  const handleOtpChange = (index, rawValue) => {
+    const digit = rawValue.replace(/\D/g, '').slice(-1);
+    setOtpDigits((prev) => {
+      const next = [...prev];
+      next[index] = digit;
+      return next;
+    });
+    if (digit && index < 5) {
+      otpRefs.current[index + 1]?.focus();
+    }
+  };
+
+  const handleOtpKeyDown = (index, e) => {
+    if (e.key === 'Backspace' && !otpDigits[index] && index > 0) {
+      otpRefs.current[index - 1]?.focus();
+    }
+  };
+
+  const handleOtpPaste = (e) => {
+    const pasted = e.clipboardData.getData('text').replace(/\D/g, '').slice(0, 6);
+    if (!pasted) return;
+    e.preventDefault();
+    const next = ['', '', '', '', '', ''];
+    for (let i = 0; i < pasted.length; i += 1) {
+      next[i] = pasted[i];
+    }
+    setOtpDigits(next);
+    otpRefs.current[Math.min(pasted.length, 5)]?.focus();
   };
 
   const handleSendOtp = async () => {
     const email = form.email.trim();
     if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      setError('Please enter a valid email address first.');
+      setError('Enter a valid email first.');
       return;
     }
     setError('');
@@ -45,11 +92,14 @@ export default function RegisterPage() {
       await authApi.sendOtp(email);
       setOtpSent(true);
       setOtpVerified(false);
-      setOtpNotice(`OTP sent to ${email}. Check your inbox (valid for 5 minutes).`);
+      setOtpDigits(['', '', '', '', '', '']);
+      setResendSeconds(120);
+      setOtpNotice('OTP sent to your email.');
+      setTimeout(() => otpRefs.current[0]?.focus(), 50);
     } catch (err) {
       setError(
         (typeof err.response?.data === 'string' ? err.response.data : err.response?.data?.message) ||
-          'Failed to send OTP. Please try again.'
+          'Failed to send OTP.'
       );
     } finally {
       setSendingOtp(false);
@@ -58,9 +108,9 @@ export default function RegisterPage() {
 
   const handleVerifyOtp = async () => {
     const email = form.email.trim();
-    const numericOtp = otp.trim();
-    if (!numericOtp || !/^\d{6}$/.test(numericOtp)) {
-      setError('Please enter the 6-digit OTP sent to your email.');
+    const numericOtp = otpDigits.join('');
+    if (!/^\d{6}$/.test(numericOtp)) {
+      setError('Enter the 6-digit OTP.');
       return;
     }
     setError('');
@@ -70,14 +120,15 @@ export default function RegisterPage() {
       const res = await authApi.verifyOtp(email, Number(numericOtp));
       if (res?.data === true) {
         setOtpVerified(true);
-        setOtpNotice('Email verified! Complete your details below to create your account.');
+        setResendSeconds(0);
+        setOtpNotice('Email verified.');
       } else {
-        setError('Invalid OTP. Please check the code and try again.');
+        setError('Invalid OTP.');
       }
     } catch (err) {
       setError(
         (typeof err.response?.data === 'string' ? err.response.data : err.response?.data?.message) ||
-          'Invalid or expired OTP. Please try again.'
+          'Invalid or expired OTP.'
       );
     } finally {
       setVerifyingOtp(false);
@@ -189,11 +240,17 @@ export default function RegisterPage() {
                   <button
                     type="button"
                     onClick={handleSendOtp}
-                    disabled={sendingOtp || !form.email.trim()}
+                    disabled={sendingOtp || !form.email.trim() || resendSeconds > 0}
                     className="syncra-btn-secondary h-9 px-3 text-[12px] shrink-0 whitespace-nowrap inline-flex items-center gap-1.5"
                   >
                     <Mail className="w-3.5 h-3.5" />
-                    {sendingOtp ? 'Sending...' : otpSent ? 'Resend OTP' : 'Send OTP'}
+                    {sendingOtp
+                      ? 'Sending...'
+                      : resendSeconds > 0
+                      ? `Resend in ${formatTimer(resendSeconds)}`
+                      : otpSent
+                      ? 'Resend OTP'
+                      : 'Send OTP'}
                   </button>
                 )}
               </div>
@@ -205,30 +262,55 @@ export default function RegisterPage() {
             </div>
 
             {otpSent && !otpVerified && (
-              <div className="p-3.5 rounded-xl bg-zinc-50 dark:bg-[#111113] border border-zinc-200 dark:border-white/10 space-y-2.5">
-                <label className="syncra-field-label" htmlFor="register-otp">
-                  Enter 6-Digit OTP
-                </label>
-                <div className="flex items-center gap-2">
-                  <input
-                    id="register-otp"
-                    type="text"
-                    inputMode="numeric"
-                    maxLength={6}
-                    value={otp}
-                    onChange={(e) => setOtp(e.target.value.replace(/\D/g, ''))}
-                    placeholder="123456"
-                    className="syncra-input flex-1 tracking-widest font-mono"
-                  />
-                  <button
-                    type="button"
-                    onClick={handleVerifyOtp}
-                    disabled={verifyingOtp || otp.length !== 6}
-                    className="syncra-btn-primary h-9 px-4 text-[12px] shrink-0"
-                  >
-                    {verifyingOtp ? 'Verifying...' : 'Verify OTP'}
-                  </button>
+              <div className="p-4 rounded-xl bg-zinc-50 dark:bg-[#111113] border border-zinc-200 dark:border-white/10 space-y-3">
+                <div className="flex items-center justify-between">
+                  <label className="syncra-field-label mb-0" htmlFor="register-otp-0">
+                    Enter 6-Digit OTP
+                  </label>
+                  {resendSeconds > 0 ? (
+                    <span className="text-[11.5px] font-medium text-zinc-500 dark:text-zinc-400 tabular-nums">
+                      Resend in {formatTimer(resendSeconds)}
+                    </span>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={handleSendOtp}
+                      disabled={sendingOtp}
+                      className="text-[11.5px] font-semibold text-zinc-950 dark:text-white hover:underline cursor-pointer"
+                    >
+                      {sendingOtp ? 'Sending...' : 'Resend OTP'}
+                    </button>
+                  )}
                 </div>
+
+                <div className="grid grid-cols-6 gap-2.5" onPaste={handleOtpPaste}>
+                  {otpDigits.map((digit, index) => (
+                    <input
+                      key={index}
+                      id={`register-otp-${index}`}
+                      ref={(el) => {
+                        otpRefs.current[index] = el;
+                      }}
+                      type="text"
+                      inputMode="numeric"
+                      maxLength={1}
+                      value={digit}
+                      onChange={(e) => handleOtpChange(index, e.target.value)}
+                      onKeyDown={(e) => handleOtpKeyDown(index, e)}
+                      aria-label={`OTP digit ${index + 1}`}
+                      className="h-14 w-full rounded-xl bg-zinc-200/70 dark:bg-[#1C1C1F] border border-zinc-300 dark:border-white/15 text-center text-[20px] font-semibold text-zinc-950 dark:text-white focus:outline-none focus:border-zinc-950 dark:focus:border-white transition-colors"
+                    />
+                  ))}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={handleVerifyOtp}
+                  disabled={verifyingOtp || otpDigits.join('').length !== 6}
+                  className="syncra-btn-primary w-full h-9 text-[12.5px]"
+                >
+                  {verifyingOtp ? 'Verifying...' : 'Verify OTP'}
+                </button>
               </div>
             )}
 
