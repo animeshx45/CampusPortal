@@ -102,7 +102,7 @@ export default function RegisterPage() {
     } catch (err) {
       setError(
         (typeof err.response?.data === 'string' ? err.response.data : err.response?.data?.message) ||
-          'Failed to send OTP.'
+        'Failed to send OTP.'
       );
     } finally {
       setSendingOtp(false);
@@ -132,7 +132,7 @@ export default function RegisterPage() {
     } catch (err) {
       setError(
         (typeof err.response?.data === 'string' ? err.response.data : err.response?.data?.message) ||
-          'Invalid or expired OTP.'
+        'Invalid or expired OTP.'
       );
     } finally {
       setVerifyingOtp(false);
@@ -155,7 +155,7 @@ export default function RegisterPage() {
     } catch (err) {
       setError(
         (typeof err.response?.data === 'string' ? err.response.data : err.response?.data?.message) ||
-          'Registration failed. Check if the email already exists.'
+        'Registration failed. Check if the email already exists.'
       );
     } finally {
       setLoading(false);
@@ -197,45 +197,45 @@ export default function RegisterPage() {
               </p>
             </div>
 
-          {error && (
-            <div className="mb-4 p-3 rounded-lg bg-rose-50 border border-rose-200 text-[12.5px] text-rose-700 dark:bg-rose-950/40 dark:border-rose-900 dark:text-rose-300">
-              {error}
-            </div>
-          )}
+            {error && (
+              <div className="mb-4 p-3 rounded-lg bg-rose-50 border border-rose-200 text-[12.5px] text-rose-700 dark:bg-rose-950/40 dark:border-rose-900 dark:text-rose-300">
+                {error}
+              </div>
+            )}
 
-          {success && (
-            <div className="mb-4 p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-[12.5px] text-emerald-700 dark:bg-emerald-950/40 dark:border-emerald-900 dark:text-emerald-300">
-              {success}
-            </div>
-          )}
+            {success && (
+              <div className="mb-4 p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-[12.5px] text-emerald-700 dark:bg-emerald-950/40 dark:border-emerald-900 dark:text-emerald-300">
+                {success}
+              </div>
+            )}
 
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <p className="syncra-section-label">Basic Info</p>
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <p className="syncra-section-label">Basic Info</p>
 
-            <div>
-              <label className="syncra-field-label">Full Name</label>
-              <input
-                type="text"
-                required
-                value={form.name}
-                onChange={(e) => handleChange('name', e.target.value)}
-                placeholder="Raju Kumar"
-                className="syncra-input"
-              />
-            </div>
-
-            <div>
-              <label className="syncra-field-label">Email Address</label>
-              <div className="flex items-center gap-2">
+              <div>
+                <label className="syncra-field-label">Full Name</label>
                 <input
-                  type="email"
+                  type="text"
                   required
-                  value={form.email}
-                  onChange={(e) => handleChange('email', e.target.value)}
-                  placeholder="name@college.edu"
-                  className="syncra-input flex-1"
+                  value={form.name}
+                  onChange={(e) => handleChange('name', e.target.value)}
+                  placeholder="Raju Kumar"
+                  className="syncra-input"
                 />
-                {otpVerified ? (
+              </div>
+
+              <div>
+                <label className="syncra-field-label">Email Address</label>
+                <div className="flex items-center gap-2">
+                  <input
+                    type="email"
+                    required
+                    value={form.email}
+                    onChange={(e) => handleChange('email', e.target.value)}
+                    placeholder="name@college.edu"
+                    className="syncra-input flex-1"
+                  />
+                  {otpVerified ? (
                   <span className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg bg-emerald-50 border border-emerald-200 text-[12px] font-semibold text-emerald-700 dark:bg-emerald-950/40 dark:border-emerald-900 dark:text-emerald-300 shrink-0">
                     <CheckCircle2 className="w-3.5 h-3.5" />
                     Verified
@@ -302,71 +302,71 @@ export default function RegisterPage() {
             </div>
 
             <div className="pt-3 border-t border-slate-100 dark:border-white/[0.08]">
-              <p className="syncra-section-label mb-3">Academic Info (For Placement Eligibility)</p>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div>
-                  <label className="syncra-field-label">Branch</label>
-                  <select
-                    required
-                    value={form.branch}
-                    onChange={(e) => handleChange('branch', e.target.value)}
-                    className="syncra-input"
-                  >
-                    <option value="">Select</option>
-                    {BRANCH_OPTIONS.map((b) => (
-                      <option key={b} value={b}>
-                        {b}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <label className="syncra-field-label">Current CGPA</label>
-                  <input
-                    type="number"
-                    step="0.01"
-                    min="0"
-                    max="10"
-                    required
-                    value={form.cgpa}
-                    onChange={(e) => handleChange('cgpa', e.target.value)}
-                    placeholder="8.25"
-                    className="syncra-input"
-                  />
-                </div>
-                <div>
-                  <label className="syncra-field-label">Graduation Year</label>
-                  <input
-                    type="number"
-                    min="2024"
-                    max="2032"
-                    required
-                    value={form.graduation_year}
-                    onChange={(e) => handleChange('graduation_year', e.target.value)}
-                    placeholder="2027"
-                    className="syncra-input"
-                  />
+                <p className="syncra-section-label mb-3">Academic Info (For Placement Eligibility)</p>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <div>
+                    <label className="syncra-field-label">Branch</label>
+                    <select
+                      required
+                      value={form.branch}
+                      onChange={(e) => handleChange('branch', e.target.value)}
+                      className="syncra-input"
+                    >
+                      <option value="">Select</option>
+                      {BRANCH_OPTIONS.map((b) => (
+                        <option key={b} value={b}>
+                          {b}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="syncra-field-label">Current CGPA</label>
+                    <input
+                      type="number"
+                      step="0.01"
+                      min="0"
+                      max="10"
+                      required
+                      value={form.cgpa}
+                      onChange={(e) => handleChange('cgpa', e.target.value)}
+                      placeholder="8.25"
+                      className="syncra-input"
+                    />
+                  </div>
+                  <div>
+                    <label className="syncra-field-label">Graduation Year</label>
+                    <input
+                      type="number"
+                      min="2024"
+                      max="2032"
+                      required
+                      value={form.graduation_year}
+                      onChange={(e) => handleChange('graduation_year', e.target.value)}
+                      placeholder="2027"
+                      className="syncra-input"
+                    />
+                  </div>
                 </div>
               </div>
-            </div>
 
-            <div className="pt-2">
-              <button
-                type="submit"
-                disabled={loading}
-                className="syncra-btn-primary w-full"
-              >
-                {loading ? 'Creating account...' : 'Create Account'}
-              </button>
-            </div>
-          </form>
+              <div className="pt-2">
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="syncra-btn-primary w-full"
+                >
+                  {loading ? 'Creating account...' : 'Create Account'}
+                </button>
+              </div>
+            </form>
 
-          <p className="text-center text-[13px] text-slate-500 mt-5">
-            Already registered?{' '}
-            <Link to="/login" className="font-medium text-zinc-950 dark:text-white hover:underline">
-              Sign in
-            </Link>
-          </p>
+            <p className="text-center text-[13px] text-slate-500 mt-5">
+              Already registered?{' '}
+              <Link to="/login" className="font-medium text-zinc-950 dark:text-white hover:underline">
+                Sign in
+              </Link>
+            </p>
           </div>
         </div>
       </div>
@@ -375,16 +375,16 @@ export default function RegisterPage() {
         onClose={() => setOtpModalOpen(false)}
         title="Verify your email"
         subtitle={`Enter the 6-digit code sent to ${form.email.trim()}`}
-        maxWidth="max-w-sm"
+        maxWidth="max-w-md"
       >
-        <div className="space-y-4">
+        <div className="space-y-5 py-1">
           {error && (
             <div className="p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-[12px] text-rose-700 dark:bg-rose-950/40 dark:border-rose-900 dark:text-rose-300">
               {error}
             </div>
           )}
 
-          <div className="grid grid-cols-6 gap-2" onPaste={handleOtpPaste}>
+          <div className="grid grid-cols-6 gap-2.5" onPaste={handleOtpPaste}>
             {otpDigits.map((digit, index) => (
               <input
                 key={index}
@@ -399,7 +399,7 @@ export default function RegisterPage() {
                 onChange={(e) => handleOtpChange(index, e.target.value)}
                 onKeyDown={(e) => handleOtpKeyDown(index, e)}
                 aria-label={`OTP digit ${index + 1}`}
-                className="syncra-input !px-0 text-center font-mono text-[15px] font-semibold"
+                className="syncra-input !h-12 !px-0 text-center font-mono !text-[18px] font-semibold"
               />
             ))}
           </div>
