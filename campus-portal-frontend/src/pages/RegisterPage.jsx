@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Eye, EyeOff } from 'lucide-react';
+import { CheckCircle2, Eye, EyeOff, Mail } from 'lucide-react';
 import CampusPortalLogo from '../components/common/CampusPortalLogo';
 import { useAuth } from '../context/AuthContext';
+import { authApi } from '../api/endpoints';
 import { BRANCH_OPTIONS, createEmptyUser, ROLES } from '../models/entities';
 
 export default function RegisterPage() {
@@ -11,21 +12,89 @@ export default function RegisterPage() {
 
   const [form, setForm] = useState(createEmptyUser());
   const [showPassword, setShowPassword] = useState(false);
+  const [otp, setOtp] = useState('');
+  const [otpSent, setOtpSent] = useState(false);
+  const [otpVerified, setOtpVerified] = useState(false);
+  const [sendingOtp, setSendingOtp] = useState(false);
+  const [verifyingOtp, setVerifyingOtp] = useState(false);
+  const [otpNotice, setOtpNotice] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
 
   const handleChange = (field, value) => {
     setForm((prev) => ({ ...prev, [field]: value }));
+    if (field === 'email') {
+      setOtpSent(false);
+      setOtpVerified(false);
+      setOtp('');
+      setOtpNotice('');
+    }
+  };
+
+  const handleSendOtp = async () => {
+    const email = form.email.trim();
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      setError('Please enter a valid email address first.');
+      return;
+    }
+    setError('');
+    setOtpNotice('');
+    setSendingOtp(true);
+    try {
+      await authApi.sendOtp(email);
+      setOtpSent(true);
+      setOtpVerified(false);
+      setOtpNotice(`OTP sent to ${email}. Check your inbox (valid for 5 minutes).`);
+    } catch (err) {
+      setError(
+        (typeof err.response?.data === 'string' ? err.response.data : err.response?.data?.message) ||
+          'Failed to send OTP. Please try again.'
+      );
+    } finally {
+      setSendingOtp(false);
+    }
+  };
+
+  const handleVerifyOtp = async () => {
+    const email = form.email.trim();
+    const numericOtp = otp.trim();
+    if (!numericOtp || !/^\d{6}$/.test(numericOtp)) {
+      setError('Please enter the 6-digit OTP sent to your email.');
+      return;
+    }
+    setError('');
+    setOtpNotice('');
+    setVerifyingOtp(true);
+    try {
+      const res = await authApi.verifyOtp(email, Number(numericOtp));
+      if (res?.data === true) {
+        setOtpVerified(true);
+        setOtpNotice('Email verified! Complete your details below to create your account.');
+      } else {
+        setError('Invalid OTP. Please check the code and try again.');
+      }
+    } catch (err) {
+      setError(
+        (typeof err.response?.data === 'string' ? err.response.data : err.response?.data?.message) ||
+          'Invalid or expired OTP. Please try again.'
+      );
+    } finally {
+      setVerifyingOtp(false);
+    }
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (!otpVerified) {
+      setError('Please verify your email with OTP before creating your account.');
+      return;
+    }
     setError('');
     setSuccess('');
     setLoading(true);
     try {
-      await register({ ...form, role: ROLES.STUDENT });
+      await register({ ...form, email: form.email.trim(), role: ROLES.STUDENT });
       setSuccess('Account created successfully! Redirecting to sign in...');
       setTimeout(() => navigate('/login'), 1200);
     } catch (err) {
@@ -102,16 +171,69 @@ export default function RegisterPage() {
 
             <div>
               <label className="syncra-field-label">Email Address</label>
-              <input
-                type="email"
-                required
-                value={form.email}
-                onChange={(e) => handleChange('email', e.target.value)}
-                placeholder="name@college.edu"
-                className="syncra-input"
-              />
+              <div className="flex items-center gap-2">
+                <input
+                  type="email"
+                  required
+                  value={form.email}
+                  onChange={(e) => handleChange('email', e.target.value)}
+                  placeholder="name@college.edu"
+                  className="syncra-input flex-1"
+                />
+                {otpVerified ? (
+                  <span className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg bg-emerald-50 border border-emerald-200 text-[12px] font-semibold text-emerald-700 dark:bg-emerald-950/40 dark:border-emerald-900 dark:text-emerald-300 shrink-0">
+                    <CheckCircle2 className="w-3.5 h-3.5" />
+                    Verified
+                  </span>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={handleSendOtp}
+                    disabled={sendingOtp || !form.email.trim()}
+                    className="syncra-btn-secondary h-9 px-3 text-[12px] shrink-0 whitespace-nowrap inline-flex items-center gap-1.5"
+                  >
+                    <Mail className="w-3.5 h-3.5" />
+                    {sendingOtp ? 'Sending...' : otpSent ? 'Resend OTP' : 'Send OTP'}
+                  </button>
+                )}
+              </div>
+              {otpNotice && (
+                <p className="text-[12px] text-emerald-600 dark:text-emerald-400 mt-1.5">
+                  {otpNotice}
+                </p>
+              )}
             </div>
 
+            {otpSent && !otpVerified && (
+              <div className="p-3.5 rounded-xl bg-zinc-50 dark:bg-[#111113] border border-zinc-200 dark:border-white/10 space-y-2.5">
+                <label className="syncra-field-label" htmlFor="register-otp">
+                  Enter 6-Digit OTP
+                </label>
+                <div className="flex items-center gap-2">
+                  <input
+                    id="register-otp"
+                    type="text"
+                    inputMode="numeric"
+                    maxLength={6}
+                    value={otp}
+                    onChange={(e) => setOtp(e.target.value.replace(/\D/g, ''))}
+                    placeholder="123456"
+                    className="syncra-input flex-1 tracking-widest font-mono"
+                  />
+                  <button
+                    type="button"
+                    onClick={handleVerifyOtp}
+                    disabled={verifyingOtp || otp.length !== 6}
+                    className="syncra-btn-primary h-9 px-4 text-[12px] shrink-0"
+                  >
+                    {verifyingOtp ? 'Verifying...' : 'Verify OTP'}
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {otpVerified && (
+              <>
             <div>
               <label className="syncra-field-label">Password</label>
               <div className="relative">
@@ -188,6 +310,8 @@ export default function RegisterPage() {
                 {loading ? 'Creating account...' : 'Create Account'}
               </button>
             </div>
+              </>
+            )}
           </form>
 
           <p className="text-center text-[13px] text-slate-500 mt-5">

@@ -8,7 +8,12 @@ export const API_BASE_URL =
 export const UNAUTHORIZED_EVENT = 'campus_portal_unauthorized';
 
 function isPublicAuthEndpoint(url = '') {
-  return url.includes('/api/auth/login') || url.includes('/api/auth/register');
+  return (
+    url.includes('/api/auth/login') ||
+    url.includes('/api/auth/register') ||
+    url.includes('/api/auth/sendOtp') ||
+    url.includes('/api/auth/verifyOtp')
+  );
 }
 
 function isOptionalEndpoint(url = '') {

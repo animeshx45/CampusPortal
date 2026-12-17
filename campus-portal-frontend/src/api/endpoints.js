@@ -9,6 +9,9 @@ export const API_URLS = {
     LOGIN: '/api/auth/login',
     ME: '/api/auth/me',
     PROFILE: '/api/auth/profile',
+    SEND_OTP: (email) => `/api/auth/sendOtp/${encodeURIComponent(email)}`,
+    VERIFY_OTP: (email, otp) =>
+      `/api/auth/verifyOtp/${encodeURIComponent(email)}/${encodeURIComponent(otp)}`,
     CHANGE_PASSWORD: (password, newpassword) =>
       `/api/auth/change-password/${encodeURIComponent(password)}/${encodeURIComponent(newpassword)}`,
     OAUTH_GOOGLE: `${API_BASE_URL}/oauth2/authorization/google`,
@@ -67,6 +70,8 @@ export const authApi = {
   login: (credentials) => axiosClient.post(API_URLS.AUTH.LOGIN, credentials),
   getMe: () => axiosClient.get(API_URLS.AUTH.ME),
   updateProfile: (profilePayload) => axiosClient.put(API_URLS.AUTH.PROFILE, profilePayload),
+  sendOtp: (email) => axiosClient.post(API_URLS.AUTH.SEND_OTP(email)),
+  verifyOtp: (email, otp) => axiosClient.post(API_URLS.AUTH.VERIFY_OTP(email, otp)),
   changePassword: (userPayload, password, newpassword) =>
     axiosClient.post(API_URLS.AUTH.CHANGE_PASSWORD(password, newpassword), userPayload),
 };
