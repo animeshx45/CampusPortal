@@ -20,7 +20,6 @@ export default function RegisterPage() {
   const [sendingOtp, setSendingOtp] = useState(false);
   const [verifyingOtp, setVerifyingOtp] = useState(false);
   const [resendSeconds, setResendSeconds] = useState(0);
-  const [otpNotice, setOtpNotice] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
@@ -47,7 +46,6 @@ export default function RegisterPage() {
       setOtpVerified(false);
       setOtpDigits(['', '', '', '', '', '']);
       setResendSeconds(0);
-      setOtpNotice('');
     }
   };
 
@@ -88,7 +86,6 @@ export default function RegisterPage() {
       return;
     }
     setError('');
-    setOtpNotice('');
     setSendingOtp(true);
     try {
       await authApi.sendOtp(email);
@@ -96,7 +93,6 @@ export default function RegisterPage() {
       setOtpVerified(false);
       setOtpDigits(['', '', '', '', '', '']);
       setResendSeconds(120);
-      setOtpNotice('OTP sent to your email.');
       setOtpModalOpen(true);
       setTimeout(() => otpRefs.current[0]?.focus(), 80);
     } catch (err) {
@@ -117,7 +113,6 @@ export default function RegisterPage() {
       return;
     }
     setError('');
-    setOtpNotice('');
     setVerifyingOtp(true);
     try {
       const res = await authApi.verifyOtp(email, Number(numericOtp));
@@ -125,7 +120,6 @@ export default function RegisterPage() {
         setOtpVerified(true);
         setOtpModalOpen(false);
         setResendSeconds(0);
-        setOtpNotice('Email verified.');
       } else {
         setError('Invalid OTP.');
       }
@@ -264,19 +258,14 @@ export default function RegisterPage() {
                       {sendingOtp
                         ? 'Sending...'
                         : resendSeconds > 0
-                        ? formatTimer(resendSeconds)
-                        : otpSent
-                        ? 'Resend OTP'
-                        : 'Send OTP'}
+                          ? formatTimer(resendSeconds)
+                          : otpSent
+                            ? 'Resend OTP'
+                            : 'Send OTP'}
                     </button>
                   </div>
                 )}
               </div>
-              {otpNotice && (
-                <p className="text-[12px] text-emerald-600 dark:text-emerald-400 mt-1.5">
-                  {otpNotice}
-                </p>
-              )}
             </div>
 
             <div>
