@@ -306,14 +306,10 @@ export default function RegisterPage() {
             <div className="pt-2">
               <button
                 type="submit"
-                disabled={loading || !otpVerified}
-                className="syncra-btn-primary w-full disabled:opacity-50"
+                disabled={loading}
+                className="syncra-btn-primary w-full"
               >
-                {loading
-                  ? 'Creating account...'
-                  : otpVerified
-                  ? 'Create Account'
-                  : 'Verify Email OTP to Create Account'}
+                {loading ? 'Creating account...' : 'Create Account'}
               </button>
             </div>
           </form>
