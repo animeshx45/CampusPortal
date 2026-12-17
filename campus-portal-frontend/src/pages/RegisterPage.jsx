@@ -20,6 +20,7 @@ export default function RegisterPage() {
   const [sendingOtp, setSendingOtp] = useState(false);
   const [verifyingOtp, setVerifyingOtp] = useState(false);
   const [resendSeconds, setResendSeconds] = useState(0);
+  const [otpNotice, setOtpNotice] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
@@ -46,6 +47,7 @@ export default function RegisterPage() {
       setOtpVerified(false);
       setOtpDigits(['', '', '', '', '', '']);
       setResendSeconds(0);
+      setOtpNotice('');
     }
   };
 
@@ -86,6 +88,7 @@ export default function RegisterPage() {
       return;
     }
     setError('');
+    setOtpNotice('');
     setSendingOtp(true);
     try {
       await authApi.sendOtp(email);
@@ -93,6 +96,7 @@ export default function RegisterPage() {
       setOtpVerified(false);
       setOtpDigits(['', '', '', '', '', '']);
       setResendSeconds(120);
+      setOtpNotice('OTP sent to your email.');
       setOtpModalOpen(true);
       setTimeout(() => otpRefs.current[0]?.focus(), 80);
     } catch (err) {
@@ -113,6 +117,7 @@ export default function RegisterPage() {
       return;
     }
     setError('');
+    setOtpNotice('');
     setVerifyingOtp(true);
     try {
       const res = await authApi.verifyOtp(email, Number(numericOtp));
@@ -120,6 +125,7 @@ export default function RegisterPage() {
         setOtpVerified(true);
         setOtpModalOpen(false);
         setResendSeconds(0);
+        setOtpNotice('Email verified.');
       } else {
         setError('Invalid OTP.');
       }
@@ -157,16 +163,16 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="min-h-screen campus-bg-pattern flex items-center justify-center p-4 py-10">
-      <div className="w-full max-w-[540px]">
-        <div className="flex justify-center mb-5">
+    <div className="min-h-screen campus-bg-pattern flex items-center justify-center p-4 py-6">
+      <div className="w-full max-w-[460px]">
+        <div className="flex justify-center mb-4">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white dark:bg-[#111113] border border-zinc-200 dark:border-white/10 text-[11.5px] text-zinc-600 dark:text-zinc-300">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(34,197,94,0.8)]" />
             <span>CampusPortal — Campus &amp; Placement Hub</span>
           </div>
         </div>
 
-        <div className="flex justify-center mb-6">
+        <div className="flex justify-center mb-4">
           <CampusPortalLogo size="lg" />
         </div>
 
@@ -183,8 +189,8 @@ export default function RegisterPage() {
             <span className="w-8" />
           </div>
 
-          <div className="p-6 sm:p-7">
-            <div className="mb-5">
+          <div className="p-5 sm:p-6">
+            <div className="mb-4">
               <h1 className="text-[18px] font-semibold text-zinc-950 dark:text-white">Create your account</h1>
               <p className="text-[13px] text-zinc-500 dark:text-zinc-400 mt-1">
                 Create your account to explore campus events and placement drives.
@@ -203,7 +209,7 @@ export default function RegisterPage() {
               </div>
             )}
 
-            <form onSubmit={handleSubmit} className="space-y-4">
+            <form onSubmit={handleSubmit} className="space-y-3.5">
               <p className="syncra-section-label">Basic Info</p>
 
               <div>
@@ -230,67 +236,72 @@ export default function RegisterPage() {
                     className="syncra-input flex-1"
                   />
                   {otpVerified ? (
-                  <span className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg bg-emerald-50 border border-emerald-200 text-[12px] font-semibold text-emerald-700 dark:bg-emerald-950/40 dark:border-emerald-900 dark:text-emerald-300 shrink-0">
-                    <CheckCircle2 className="w-3.5 h-3.5" />
-                    Verified
-                  </span>
-                ) : (
-                  <div className="flex items-center gap-1.5 shrink-0">
-                    {otpSent && (
+                    <span className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg bg-emerald-50 border border-emerald-200 text-[12px] font-semibold text-emerald-700 dark:bg-emerald-950/40 dark:border-emerald-900 dark:text-emerald-300 shrink-0">
+                      <CheckCircle2 className="w-3.5 h-3.5" />
+                      Verified
+                    </span>
+                  ) : (
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      {otpSent && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setOtpModalOpen(true);
+                            setTimeout(() => otpRefs.current[0]?.focus(), 80);
+                          }}
+                          className="syncra-btn-secondary h-9 px-3 text-[12px] whitespace-nowrap"
+                        >
+                          Enter OTP
+                        </button>
+                      )}
                       <button
                         type="button"
-                        onClick={() => {
-                          setOtpModalOpen(true);
-                          setTimeout(() => otpRefs.current[0]?.focus(), 80);
-                        }}
-                        className="syncra-btn-secondary h-9 px-3 text-[12px] whitespace-nowrap"
+                        onClick={handleSendOtp}
+                        disabled={sendingOtp || !form.email.trim() || resendSeconds > 0}
+                        className="syncra-btn-secondary h-9 px-3 text-[12px] whitespace-nowrap inline-flex items-center gap-1.5"
                       >
-                        Enter OTP
+                        <Mail className="w-3.5 h-3.5" />
+                        {sendingOtp
+                          ? 'Sending...'
+                          : resendSeconds > 0
+                            ? formatTimer(resendSeconds)
+                            : otpSent
+                              ? 'Resend OTP'
+                              : 'Send OTP'}
                       </button>
-                    )}
-                    <button
-                      type="button"
-                      onClick={handleSendOtp}
-                      disabled={sendingOtp || !form.email.trim() || resendSeconds > 0}
-                      className="syncra-btn-secondary h-9 px-3 text-[12px] whitespace-nowrap inline-flex items-center gap-1.5"
-                    >
-                      <Mail className="w-3.5 h-3.5" />
-                      {sendingOtp
-                        ? 'Sending...'
-                        : resendSeconds > 0
-                          ? formatTimer(resendSeconds)
-                          : otpSent
-                            ? 'Resend OTP'
-                            : 'Send OTP'}
-                    </button>
-                  </div>
+                    </div>
+                  )}
+                </div>
+                {otpNotice && (
+                  <p className="text-[12px] text-emerald-600 dark:text-emerald-400 mt-1.5">
+                    {otpNotice}
+                  </p>
                 )}
               </div>
-            </div>
 
-            <div>
-              <label className="syncra-field-label">Password</label>
-              <div className="relative">
-                <input
-                  type={showPassword ? 'text' : 'password'}
-                  required
-                  minLength={6}
-                  value={form.password}
-                  onChange={(e) => handleChange('password', e.target.value)}
-                  placeholder="Minimum 6 characters"
-                  className="syncra-input pr-10"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword((prev) => !prev)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
-                >
-                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                </button>
+              <div>
+                <label className="syncra-field-label">Password</label>
+                <div className="relative">
+                  <input
+                    type={showPassword ? 'text' : 'password'}
+                    required
+                    minLength={6}
+                    value={form.password}
+                    onChange={(e) => handleChange('password', e.target.value)}
+                    placeholder="Minimum 6 characters"
+                    className="syncra-input pr-10"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                  >
+                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
               </div>
-            </div>
 
-            <div className="pt-3 border-t border-slate-100 dark:border-white/[0.08]">
+              <div className="pt-3 border-t border-slate-100 dark:border-white/[0.08]">
                 <p className="syncra-section-label mb-3">Academic Info (For Placement Eligibility)</p>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <div>
