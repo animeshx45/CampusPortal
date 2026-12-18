@@ -1,0 +1,301 @@
+import { useEffect, useMemo, useState } from 'react';
+import { Building2, MessageSquare, Plus, Search, User } from 'lucide-react';
+import { communityApi } from '../api/endpoints';
+import { useAuth } from '../context/AuthContext';
+import { useToast } from '../context/ToastContext';
+import Badge from '../components/common/Badge';
+import Modal from '../components/common/Modal';
+import { CardGridSkeleton, EmptyState } from '../components/common/Skeletons';
+
+export default function CommunityPage() {
+  const { user } = useAuth();
+  const toast = useToast();
+
+  const [posts, setPosts] = useState([]);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  // Create modal state
+  const [modalOpen, setModalOpen] = useState(false);
+  const [name, setName] = useState(user?.name || '');
+  const [company, setCompany] = useState('');
+  const [content, setContent] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+
+  // Detail modal state
+  const [selectedPost, setSelectedPost] = useState(null);
+
+  const loadPosts = async () => {
+    setLoading(true);
+    setError('');
+    try {
+      const res = await communityApi.getAll();
+      const list = Array.isArray(res.data) ? res.data : [];
+      setPosts([...list].reverse());
+    } catch {
+      setError('Unable to load community posts right now. Please try again later.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadPosts();
+  }, []);
+
+  const openCreateModal = () => {
+    setName(user?.name || '');
+    setCompany('');
+    setContent('');
+    setModalOpen(true);
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!content.trim()) return;
+    setSubmitting(true);
+    setError('');
+    try {
+      await communityApi.create({
+        name: name.trim() || user?.name || 'Campus Member',
+        company: company.trim() || 'General',
+        content: content.trim(),
+      });
+      setModalOpen(false);
+      toast.success('Post shared with the community.');
+      await loadPosts();
+    } catch (err) {
+      setError(
+        (typeof err.response?.data === 'string' ? err.response.data : err.response?.data?.message) ||
+          'Failed to publish post.'
+      );
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const filteredPosts = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return posts;
+    return posts.filter((p) => {
+      const postCompany = (p.company || p.Company || '').toLowerCase();
+      const postName = (p.name || '').toLowerCase();
+      const postContent = (p.content || '').toLowerCase();
+      return postCompany.includes(q) || postName.includes(q) || postContent.includes(q);
+    });
+  }, [posts, searchQuery]);
+
+  return (
+    <div className="space-y-4">
+      {/* Header Toolbar */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="flex items-baseline gap-2.5">
+          <h1 className="text-[19px] font-bold tracking-tight text-slate-900">Community</h1>
+          <span className="text-[12.5px] font-medium tabular-nums text-slate-400">
+            {loading ? '...' : `${filteredPosts.length} posts`}
+          </span>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2.5">
+          <div className="relative">
+            <Search className="w-3.5 h-3.5 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Filter by company or keyword..."
+              className="syncra-input pl-8 h-[34px] w-56 sm:w-64 text-[12.5px]"
+            />
+          </div>
+
+          <button type="button" onClick={openCreateModal} className="syncra-btn-primary">
+            <Plus className="w-3.5 h-3.5" />
+            Share Post
+          </button>
+        </div>
+      </div>
+
+      {error && (
+        <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-[12.5px] text-rose-700 dark:bg-rose-950/40 dark:border-rose-900 dark:text-rose-300">
+          {error}
+        </div>
+      )}
+
+      {/* Community Feed */}
+      {loading ? (
+        <CardGridSkeleton count={6} />
+      ) : filteredPosts.length === 0 ? (
+        <EmptyState
+          icon={MessageSquare}
+          title={searchQuery ? 'No matching posts found' : 'No community posts yet'}
+          description={
+            searchQuery
+              ? 'Try another company name or keyword.'
+              : 'Be the first to share an interview experience, prep tip, or campus update.'
+          }
+          action={
+            !searchQuery && (
+              <button type="button" onClick={openCreateModal} className="syncra-btn-primary">
+                <Plus className="w-3.5 h-3.5" />
+                Share Post
+              </button>
+            )
+          }
+        />
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {filteredPosts.map((post, idx) => {
+            const companyLabel = post.company || post.Company || 'General';
+            const authorLabel = post.name || 'Campus Member';
+            return (
+              <div
+                key={post.id || idx}
+                onClick={() => setSelectedPost(post)}
+                className="syncra-card syncra-card-hover p-4 flex flex-col justify-between gap-3 cursor-pointer"
+              >
+                <div className="space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span className="w-7 h-7 rounded-full bg-zinc-950 text-white dark:bg-white dark:text-black text-[11px] font-bold flex items-center justify-center shrink-0">
+                        {authorLabel.charAt(0).toUpperCase()}
+                      </span>
+                      <span className="text-[13px] font-semibold text-zinc-950 dark:text-white truncate">
+                        {authorLabel}
+                      </span>
+                    </div>
+                    <Badge tone="teal">{companyLabel}</Badge>
+                  </div>
+
+                  <p className="text-[12.5px] text-zinc-600 dark:text-zinc-300 leading-relaxed line-clamp-4 whitespace-pre-line">
+                    {post.content}
+                  </p>
+                </div>
+
+                <div className="pt-2 border-t border-zinc-100 dark:border-white/[0.06] flex items-center justify-between text-[11.5px] text-zinc-400 dark:text-zinc-500">
+                  <span className="inline-flex items-center gap-1 truncate">
+                    <Building2 className="w-3 h-3 shrink-0" />
+                    {companyLabel}
+                  </span>
+                  <span className="font-medium text-zinc-600 dark:text-zinc-400">Read more</span>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Create Post Modal */}
+      <Modal
+        isOpen={modalOpen}
+        onClose={() => setModalOpen(false)}
+        title="Share with Community"
+        subtitle="Post an interview experience, placement tip, or campus discussion."
+        maxWidth="max-w-lg"
+      >
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label className="syncra-field-label" htmlFor="community-name">
+                Your Name
+              </label>
+              <input
+                id="community-name"
+                type="text"
+                required
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="Animesh Kumar"
+                className="syncra-input"
+              />
+            </div>
+
+            <div>
+              <label className="syncra-field-label" htmlFor="community-company">
+                Company / Topic
+              </label>
+              <input
+                id="community-company"
+                type="text"
+                required
+                value={company}
+                onChange={(e) => setCompany(e.target.value)}
+                placeholder="e.g. Google, TCS, Campus"
+                className="syncra-input"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="syncra-field-label" htmlFor="community-content">
+              Experience / Post
+            </label>
+            <textarea
+              id="community-content"
+              rows={5}
+              required
+              value={content}
+              onChange={(e) => setContent(e.target.value)}
+              placeholder="Share interview rounds, questions asked, preparation tips, or thoughts..."
+              className="syncra-textarea"
+            />
+          </div>
+
+          <div className="flex justify-end gap-2.5 pt-1">
+            <button
+              type="button"
+              onClick={() => setModalOpen(false)}
+              disabled={submitting}
+              className="syncra-btn-ghost"
+            >
+              Cancel
+            </button>
+            <button type="submit" disabled={submitting} className="syncra-btn-primary">
+              {submitting ? 'Posting...' : 'Publish Post'}
+            </button>
+          </div>
+        </form>
+      </Modal>
+
+      {/* Post Detail Modal */}
+      <Modal
+        isOpen={Boolean(selectedPost)}
+        onClose={() => setSelectedPost(null)}
+        title={selectedPost?.company || selectedPost?.Company || 'Community Post'}
+        subtitle={`Shared by ${selectedPost?.name || 'Campus Member'}`}
+        maxWidth="max-w-lg"
+        closeOnBackdropClick
+      >
+        {selectedPost && (
+          <div className="space-y-4">
+            <div className="flex flex-wrap items-center gap-2">
+              <Badge tone="teal">
+                {selectedPost.company || selectedPost.Company || 'General'}
+              </Badge>
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-zinc-100 dark:bg-white/[0.06] border border-zinc-200/80 dark:border-white/10 text-[11.5px] font-medium text-zinc-700 dark:text-zinc-300">
+                <User className="w-3 h-3 text-zinc-500 dark:text-zinc-400" />
+                {selectedPost.name || 'Campus Member'}
+              </span>
+            </div>
+
+            <div className="rounded-xl border border-zinc-200/80 dark:border-white/[0.08] bg-zinc-50/60 dark:bg-white/[0.02] p-4">
+              <p className="text-[13px] text-zinc-700 dark:text-zinc-300 leading-relaxed whitespace-pre-line">
+                {selectedPost.content}
+              </p>
+            </div>
+
+            <div className="pt-2 border-t border-zinc-200/80 dark:border-white/[0.08] flex justify-end">
+              <button
+                type="button"
+                onClick={() => setSelectedPost(null)}
+                className="syncra-btn-ghost"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        )}
+      </Modal>
+    </div>
+  );
+}

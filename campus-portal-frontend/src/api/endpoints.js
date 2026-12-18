@@ -63,6 +63,10 @@ export const API_URLS = {
   FEEDBACK: {
     SEND: (message) => `/feedback/${encodeURIComponent(message)}`,
   },
+  COMMUNITY: {
+    LIST: '/api/community',
+    CREATE: '/api/community',
+  },
 };
 
 export const authApi = {
@@ -142,5 +146,10 @@ export const archivesApi = {
 export const feedbackApi = {
   send: (message, userPayload = {}) =>
     axiosClient.post(API_URLS.FEEDBACK.SEND(message), userPayload),
+};
+
+export const communityApi = {
+  getAll: () => axiosClient.get(API_URLS.COMMUNITY.LIST),
+  create: (communityPayload) => axiosClient.post(API_URLS.COMMUNITY.CREATE, communityPayload),
 };
 

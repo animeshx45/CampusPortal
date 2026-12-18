@@ -13,6 +13,7 @@ import PlacementStatisticsPage from './pages/PlacementStatisticsPage';
 import ProfileSettingsPage from './pages/ProfileSettingsPage';
 import SearchResultsPage from './pages/SearchResultsPage';
 import ArchivesPage from './pages/ArchivesPage';
+import CommunityPage from './pages/CommunityPage';
 import ErrorBoundary from './components/common/ErrorBoundary';
 
 function ProtectedRoute({ children }) {
@@ -71,6 +72,7 @@ export default function App() {
             <Route path="clubs" element={<ClubsPage />} />
             <Route path="placements" element={<PlacementsPage />} />
             <Route path="placement-statistics" element={<PlacementStatisticsPage />} />
+            <Route path="community" element={<CommunityPage />} />
             <Route path="search" element={<SearchResultsPage />} />
             <Route path="archives" element={<ArchivesPage />} />
             <Route path="settings" element={<ProfileSettingsPage />} />

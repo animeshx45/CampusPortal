@@ -32,6 +32,7 @@ const NAV_ITEMS = [
   { to: '/clubs', label: 'Clubs', icon: Users },
   { to: '/placements', label: 'Placements', icon: Briefcase },
   { to: '/placement-statistics', label: 'Stats', icon: BarChart3 },
+  { to: '/community', label: 'Community', icon: MessageSquare },
 ];
 
 export default function AppLayout() {
