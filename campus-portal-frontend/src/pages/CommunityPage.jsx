@@ -124,7 +124,7 @@ export default function CommunityPage() {
 
       {/* Community Feed */}
       {loading ? (
-        <CardGridSkeleton count={6} />
+        <CardGridSkeleton count={4} columns="md:grid-cols-2" />
       ) : filteredPosts.length === 0 ? (
         <EmptyState
           icon={MessageSquare}
@@ -144,7 +144,7 @@ export default function CommunityPage() {
           }
         />
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {filteredPosts.map((post, idx) => {
             const companyLabel = post.company || post.Company || 'General';
             const authorLabel = post.name || 'Campus Member';
@@ -152,30 +152,34 @@ export default function CommunityPage() {
               <div
                 key={post.id || idx}
                 onClick={() => setSelectedPost(post)}
-                className="syncra-card syncra-card-hover p-4 sm:p-4.5 flex flex-col justify-between cursor-pointer"
+                className="syncra-card syncra-card-hover p-4 sm:p-5 flex flex-col justify-between cursor-pointer"
               >
                 <div>
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="w-8.5 h-8.5 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center shrink-0">
-                      <MessageSquare className="w-4 h-4" />
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <div className="w-8.5 h-8.5 rounded-lg bg-zinc-100 dark:bg-white/[0.06] border border-zinc-200/70 dark:border-white/10 text-zinc-800 dark:text-zinc-200 flex items-center justify-center text-[12px] font-bold shrink-0">
+                        {authorLabel.charAt(0).toUpperCase()}
+                      </div>
+                      <div className="min-w-0">
+                        <h3 className="text-[14px] font-semibold text-zinc-950 dark:text-white truncate">
+                          {companyLabel}
+                        </h3>
+                        <p className="text-[11.5px] text-zinc-500 dark:text-zinc-400 truncate">
+                          Shared by {authorLabel}
+                        </p>
+                      </div>
                     </div>
                     <Badge tone="blue">{companyLabel}</Badge>
                   </div>
 
-                  <h3 className="text-[14px] font-semibold text-slate-900 mt-2.5 truncate">
-                    {authorLabel}
-                  </h3>
-                  <p className="text-[12.5px] text-slate-600 mt-1 line-clamp-3 whitespace-pre-line">
+                  <p className="text-[12.5px] text-zinc-600 dark:text-zinc-300 leading-relaxed mt-3 line-clamp-3 whitespace-pre-line">
                     {post.content}
                   </p>
                 </div>
 
-                <div className="mt-3.5 pt-2.5 border-t border-slate-100 flex items-center justify-between text-[11.5px] text-slate-500">
-                  <div className="flex items-center gap-3">
-                    {post.id && <span>Post #{post.id}</span>}
-                    <span className="truncate">{companyLabel}</span>
-                  </div>
-                  <span className="font-medium">Read more</span>
+                <div className="mt-4 pt-2.5 border-t border-zinc-100 dark:border-white/[0.08] flex items-center justify-between text-[11.5px] text-zinc-500 dark:text-zinc-400">
+                  <span>{post.id ? `Post #${post.id}` : 'Community'}</span>
+                  <span className="font-medium text-zinc-950 dark:text-white">Read full post →</span>
                 </div>
               </div>
             );
