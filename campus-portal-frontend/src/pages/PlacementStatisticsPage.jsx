@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { BarChart3, Pencil, Plus, Trash2 } from 'lucide-react';
-import { companiesApi, placementStatsApi } from '../api/endpoints';
+import { placementStatsApi } from '../api/endpoints';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { createEmptyPlacementStat, ROLES } from '../models/entities';
@@ -15,7 +15,6 @@ export default function PlacementStatisticsPage() {
   const canManage = hasRole(ROLES.TNP, ROLES.ADMIN);
 
   const [stats, setStats] = useState([]);
-  const [companies, setCompanies] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -31,18 +30,8 @@ export default function PlacementStatisticsPage() {
     setLoading(true);
     setError('');
     try {
-      const [statsRes, companiesRes] = await Promise.allSettled([
-        placementStatsApi.getAll(),
-        companiesApi.getAll(),
-      ]);
-      if (statsRes.status === 'fulfilled') {
-        setStats(Array.isArray(statsRes.value.data) ? statsRes.value.data : []);
-      } else {
-        setError('Unable to load placement statistics right now. Please try again later.');
-      }
-      if (companiesRes.status === 'fulfilled') {
-        setCompanies(Array.isArray(companiesRes.value.data) ? companiesRes.value.data : []);
-      }
+      const res = await placementStatsApi.getAll();
+      setStats(Array.isArray(res.data) ? res.data : []);
     } catch {
       setError('Unable to load placement statistics right now. Please try again later.');
     } finally {
@@ -189,7 +178,6 @@ export default function PlacementStatisticsPage() {
         {!loading && stats.length > 0 && (
           <PlacementAnalyticsCharts
             stats={stats}
-            companies={companies}
             averagePackage={averagePackage}
             highestPackage={highestPackage}
           />
