@@ -489,17 +489,11 @@ export default function PlacementsPage() {
           return (
             <div className="space-y-4">
               {selectedDrive.companyPosterUrl && (
-                <div className="relative rounded-xl overflow-hidden border border-zinc-200 dark:border-white/10 bg-zinc-100 dark:bg-[#111113]">
-                  <img
-                    src={selectedDrive.companyPosterUrl}
-                    alt=""
-                    aria-hidden="true"
-                    className="absolute inset-0 w-full h-full object-cover blur-xl scale-110 opacity-25 dark:opacity-30 pointer-events-none"
-                  />
+                <div className="rounded-xl overflow-hidden border border-zinc-200 dark:border-white/10 bg-zinc-100 dark:bg-[#111113]">
                   <img
                     src={selectedDrive.companyPosterUrl}
                     alt={`${selectedDrive.companyName} poster`}
-                    className="relative w-full max-h-64 object-contain mx-auto"
+                    className="w-full h-36 sm:h-40 object-cover"
                   />
                 </div>
               )}
