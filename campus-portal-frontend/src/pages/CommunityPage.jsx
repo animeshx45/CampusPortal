@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Building2, MessageSquare, Plus, Search, User } from 'lucide-react';
+import { MessageSquare, Plus, Search, User } from 'lucide-react';
 import { communityApi } from '../api/endpoints';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
@@ -152,32 +152,30 @@ export default function CommunityPage() {
               <div
                 key={post.id || idx}
                 onClick={() => setSelectedPost(post)}
-                className="syncra-card syncra-card-hover p-4 flex flex-col justify-between gap-3 cursor-pointer"
+                className="syncra-card syncra-card-hover p-4 sm:p-4.5 flex flex-col justify-between cursor-pointer"
               >
-                <div className="space-y-2.5">
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2 min-w-0">
-                      <span className="w-7 h-7 rounded-full bg-zinc-950 text-white dark:bg-white dark:text-black text-[11px] font-bold flex items-center justify-center shrink-0">
-                        {authorLabel.charAt(0).toUpperCase()}
-                      </span>
-                      <span className="text-[13px] font-semibold text-zinc-950 dark:text-white truncate">
-                        {authorLabel}
-                      </span>
+                <div>
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="w-8.5 h-8.5 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center shrink-0">
+                      <MessageSquare className="w-4 h-4" />
                     </div>
-                    <Badge tone="teal">{companyLabel}</Badge>
+                    <Badge tone="blue">{companyLabel}</Badge>
                   </div>
 
-                  <p className="text-[12.5px] text-zinc-600 dark:text-zinc-300 leading-relaxed line-clamp-4 whitespace-pre-line">
+                  <h3 className="text-[14px] font-semibold text-slate-900 mt-2.5 truncate">
+                    {authorLabel}
+                  </h3>
+                  <p className="text-[12.5px] text-slate-600 mt-1 line-clamp-3 whitespace-pre-line">
                     {post.content}
                   </p>
                 </div>
 
-                <div className="pt-2 border-t border-zinc-100 dark:border-white/[0.06] flex items-center justify-between text-[11.5px] text-zinc-400 dark:text-zinc-500">
-                  <span className="inline-flex items-center gap-1 truncate">
-                    <Building2 className="w-3 h-3 shrink-0" />
-                    {companyLabel}
-                  </span>
-                  <span className="font-medium text-zinc-600 dark:text-zinc-400">Read more</span>
+                <div className="mt-3.5 pt-2.5 border-t border-slate-100 flex items-center justify-between text-[11.5px] text-slate-500">
+                  <div className="flex items-center gap-3">
+                    {post.id && <span>Post #{post.id}</span>}
+                    <span className="truncate">{companyLabel}</span>
+                  </div>
+                  <span className="font-medium">Read more</span>
                 </div>
               </div>
             );
