@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { CalendarDays, ExternalLink, MapPin, Pencil, Plus, Trash2 } from 'lucide-react';
+import { CalendarDays, ExternalLink, MapPin, Pencil, Plus, Trash2, Users } from 'lucide-react';
 import { clubsApi, eventsApi } from '../api/endpoints';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
@@ -33,6 +33,7 @@ export default function EventsPage() {
   const [submitting, setSubmitting] = useState(false);
   const [confirmDeleteId, setConfirmDeleteId] = useState(null);
   const [deleting, setDeleting] = useState(false);
+  const [selectedEvent, setSelectedEvent] = useState(null);
 
   const fetchEvents = async (category) => {
     setLoading(true);
@@ -193,7 +194,11 @@ export default function EventsPage() {
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
           {events.map((ev) => (
-            <div key={ev.id} className="syncra-card syncra-card-hover group overflow-hidden flex flex-col">
+            <div
+              key={ev.id}
+              onClick={() => setSelectedEvent(ev)}
+              className="syncra-card syncra-card-hover group overflow-hidden flex flex-col cursor-pointer"
+            >
               {ev.posterUrl ? (
                 <div className="overflow-hidden border-b border-slate-100 bg-slate-100">
                   <img
@@ -242,6 +247,7 @@ export default function EventsPage() {
                       href={ev.registrationLink}
                       target="_blank"
                       rel="noreferrer"
+                      onClick={(e) => e.stopPropagation()}
                       className="syncra-btn-primary flex-1 text-[12px] h-8"
                     >
                       Register
@@ -255,7 +261,10 @@ export default function EventsPage() {
                     <div className="flex items-center gap-1">
                       <button
                         type="button"
-                        onClick={() => openEditModal(ev)}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          openEditModal(ev);
+                        }}
                         className="syncra-btn-ghost px-2 h-8"
                         title="Edit event"
                       >
@@ -263,7 +272,10 @@ export default function EventsPage() {
                       </button>
                       <button
                         type="button"
-                        onClick={() => setConfirmDeleteId(ev.id)}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setConfirmDeleteId(ev.id);
+                        }}
                         className="syncra-btn-ghost px-2 h-8 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40"
                         title="Delete event"
                       >
@@ -407,6 +419,82 @@ export default function EventsPage() {
         title="Delete event?"
         message="This will permanently remove the event from the campus portal."
       />
+
+      {/* Event Details Modal */}
+      <Modal
+        isOpen={Boolean(selectedEvent)}
+        onClose={() => setSelectedEvent(null)}
+        title={selectedEvent?.name || 'Event Details'}
+        subtitle={selectedEvent?.club?.name || 'Campus Event'}
+        maxWidth="max-w-lg"
+        closeOnBackdropClick
+      >
+        {selectedEvent && (
+          <div className="space-y-4">
+            {selectedEvent.posterUrl && (
+              <div className="rounded-lg overflow-hidden border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-[#111113]">
+                <img
+                  src={selectedEvent.posterUrl}
+                  alt={selectedEvent.name}
+                  className="w-full max-h-72 object-contain mx-auto"
+                />
+              </div>
+            )}
+
+            <div className="flex flex-wrap items-center gap-2">
+              <Badge tone="teal">{selectedEvent.category || 'Event'}</Badge>
+              {selectedEvent.club?.name && (
+                <span className="inline-flex items-center gap-1.5 text-[12px] text-zinc-500 dark:text-zinc-400">
+                  <Users className="w-3.5 h-3.5" />
+                  {selectedEvent.club.name}
+                </span>
+              )}
+            </div>
+
+            <p className="text-[13px] text-zinc-700 dark:text-zinc-300 leading-relaxed whitespace-pre-line">
+              {selectedEvent.description || 'No description provided.'}
+            </p>
+
+            <div className="pt-3 border-t border-zinc-200/80 dark:border-white/[0.08] grid grid-cols-1 sm:grid-cols-2 gap-3 text-[12.5px]">
+              <div className="flex items-start gap-2 text-zinc-600 dark:text-zinc-300">
+                <CalendarDays className="w-4 h-4 text-zinc-400 shrink-0 mt-0.5" />
+                <div>
+                  <p className="text-[11px] uppercase tracking-wider text-zinc-400 font-semibold">Date &amp; Time</p>
+                  <p>{selectedEvent.eventDate ? new Date(selectedEvent.eventDate).toLocaleString() : 'Date TBA'}</p>
+                </div>
+              </div>
+              <div className="flex items-start gap-2 text-zinc-600 dark:text-zinc-300">
+                <MapPin className="w-4 h-4 text-zinc-400 shrink-0 mt-0.5" />
+                <div>
+                  <p className="text-[11px] uppercase tracking-wider text-zinc-400 font-semibold">Venue</p>
+                  <p>{selectedEvent.venue || 'Venue TBA'}</p>
+                </div>
+              </div>
+            </div>
+
+            <div className="pt-2 flex justify-end gap-2.5">
+              <button
+                type="button"
+                onClick={() => setSelectedEvent(null)}
+                className="syncra-btn-ghost"
+              >
+                Close
+              </button>
+              {selectedEvent.registrationLink && (
+                <a
+                  href={selectedEvent.registrationLink}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="syncra-btn-primary inline-flex items-center gap-1.5"
+                >
+                  Register Now
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </a>
+              )}
+            </div>
+          </div>
+        )}
+      </Modal>
     </div>
   );
 }

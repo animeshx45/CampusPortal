@@ -42,6 +42,7 @@ export default function PlacementsPage() {
   const [submitting, setSubmitting] = useState(false);
   const [confirmDeleteId, setConfirmDeleteId] = useState(null);
   const [deleting, setDeleting] = useState(false);
+  const [selectedDrive, setSelectedDrive] = useState(null);
 
   const loadCompanies = async () => {
     setLoading(true);
@@ -214,7 +215,11 @@ export default function PlacementsPage() {
           {visibleCompanies.map((comp) => {
             const { eligible, reasons } = checkStudentEligibility(comp, user);
             return (
-              <div key={comp.id} className="syncra-card syncra-card-hover group overflow-hidden flex flex-col">
+              <div
+                key={comp.id}
+                onClick={() => setSelectedDrive(comp)}
+                className="syncra-card syncra-card-hover group overflow-hidden flex flex-col cursor-pointer"
+              >
                 {comp.companyPosterUrl ? (
                   <div className="overflow-hidden border-b border-slate-100 bg-slate-100">
                     <img
@@ -293,6 +298,7 @@ export default function PlacementsPage() {
                         href={comp.applyLink}
                         target="_blank"
                         rel="noreferrer"
+                        onClick={(e) => e.stopPropagation()}
                         className="syncra-btn-primary flex-1 text-[12px] h-8"
                       >
                         Apply
@@ -307,7 +313,10 @@ export default function PlacementsPage() {
                         {canCreateOrEdit && (
                           <button
                             type="button"
-                            onClick={() => openEditModal(comp)}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              openEditModal(comp);
+                            }}
                             className="syncra-btn-ghost px-2 h-8"
                             title="Edit drive"
                           >
@@ -317,7 +326,10 @@ export default function PlacementsPage() {
                         {canDelete && (
                           <button
                             type="button"
-                            onClick={() => setConfirmDeleteId(comp.id)}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setConfirmDeleteId(comp.id);
+                            }}
                             className="syncra-btn-ghost px-2 h-8 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40"
                             title="Delete drive"
                           >
@@ -462,6 +474,106 @@ export default function PlacementsPage() {
         title="Delete placement drive?"
         message="This will remove the recruitment drive listing for all students."
       />
+
+      {/* Placement Drive Details Modal */}
+      <Modal
+        isOpen={Boolean(selectedDrive)}
+        onClose={() => setSelectedDrive(null)}
+        title={selectedDrive?.companyName || 'Placement Drive'}
+        subtitle={selectedDrive?.jobRole || 'Recruitment Drive'}
+        maxWidth="max-w-lg"
+        closeOnBackdropClick
+      >
+        {selectedDrive && (() => {
+          const { eligible, reasons } = checkStudentEligibility(selectedDrive, user);
+          return (
+            <div className="space-y-4">
+              {selectedDrive.companyPosterUrl && (
+                <div className="rounded-lg overflow-hidden border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-[#111113]">
+                  <img
+                    src={selectedDrive.companyPosterUrl}
+                    alt={`${selectedDrive.companyName} poster`}
+                    className="w-full max-h-72 object-contain mx-auto"
+                  />
+                </div>
+              )}
+
+              <div className="flex flex-wrap items-center gap-2">
+                <Badge tone="teal">
+                  {selectedDrive.packageLpa ? `${selectedDrive.packageLpa} LPA` : 'CTC TBA'}
+                </Badge>
+                {user?.role === ROLES.STUDENT && (
+                  <Badge tone={eligible ? 'green' : 'red'}>
+                    {eligible ? 'Eligible' : 'Not Eligible'}
+                  </Badge>
+                )}
+              </div>
+
+              {user?.role === ROLES.STUDENT && !eligible && reasons.length > 0 && (
+                <div className="p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-[12px] text-rose-700 dark:bg-rose-950/40 dark:border-rose-900 dark:text-rose-300">
+                  {reasons.join(' • ')}
+                </div>
+              )}
+
+              <div className="pt-3 border-t border-zinc-200/80 dark:border-white/[0.08] grid grid-cols-1 sm:grid-cols-2 gap-3 text-[12.5px]">
+                <div className="flex items-start gap-2 text-zinc-600 dark:text-zinc-300">
+                  <Briefcase className="w-4 h-4 text-zinc-400 shrink-0 mt-0.5" />
+                  <div>
+                    <p className="text-[11px] uppercase tracking-wider text-zinc-400 font-semibold">Job Role</p>
+                    <p>{selectedDrive.jobRole || 'Role TBA'}</p>
+                  </div>
+                </div>
+                <div className="flex items-start gap-2 text-zinc-600 dark:text-zinc-300">
+                  <GraduationCap className="w-4 h-4 text-zinc-400 shrink-0 mt-0.5" />
+                  <div>
+                    <p className="text-[11px] uppercase tracking-wider text-zinc-400 font-semibold">Min CGPA</p>
+                    <p>{selectedDrive.minCgpa ?? 'No minimum'}</p>
+                  </div>
+                </div>
+                <div className="flex items-start gap-2 text-zinc-600 dark:text-zinc-300">
+                  <Building2 className="w-4 h-4 text-zinc-400 shrink-0 mt-0.5" />
+                  <div>
+                    <p className="text-[11px] uppercase tracking-wider text-zinc-400 font-semibold">Allowed Branches</p>
+                    <p>{selectedDrive.allowedBranches || 'All Branches'}</p>
+                  </div>
+                </div>
+                <div className="flex items-start gap-2 text-zinc-600 dark:text-zinc-300">
+                  <CalendarDays className="w-4 h-4 text-zinc-400 shrink-0 mt-0.5" />
+                  <div>
+                    <p className="text-[11px] uppercase tracking-wider text-zinc-400 font-semibold">Deadline</p>
+                    <p>
+                      {selectedDrive.deadline
+                        ? new Date(selectedDrive.deadline).toLocaleString()
+                        : 'Open'}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="pt-2 flex justify-end gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => setSelectedDrive(null)}
+                  className="syncra-btn-ghost"
+                >
+                  Close
+                </button>
+                {selectedDrive.applyLink && (
+                  <a
+                    href={selectedDrive.applyLink}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="syncra-btn-primary inline-flex items-center gap-1.5"
+                  >
+                    Apply Now
+                    <ExternalLink className="w-3.5 h-3.5" />
+                  </a>
+                )}
+              </div>
+            </div>
+          );
+        })()}
+      </Modal>
     </div>
   );
 }
