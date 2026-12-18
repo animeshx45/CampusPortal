@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react';
 import { BarChart3, Pencil, Plus, Trash2 } from 'lucide-react';
-import { placementStatsApi } from '../api/endpoints';
+import { companiesApi, placementStatsApi } from '../api/endpoints';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { createEmptyPlacementStat, ROLES } from '../models/entities';
 import ConfirmModal from '../components/common/ConfirmModal';
 import Modal from '../components/common/Modal';
 import { EmptyState, ListRowsSkeleton } from '../components/common/Skeletons';
+import PlacementAnalyticsCharts from '../components/placements/PlacementAnalyticsCharts';
 
 export default function PlacementStatisticsPage() {
   const { hasRole } = useAuth();
@@ -14,6 +15,7 @@ export default function PlacementStatisticsPage() {
   const canManage = hasRole(ROLES.TNP, ROLES.ADMIN);
 
   const [stats, setStats] = useState([]);
+  const [companies, setCompanies] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -29,8 +31,18 @@ export default function PlacementStatisticsPage() {
     setLoading(true);
     setError('');
     try {
-      const res = await placementStatsApi.getAll();
-      setStats(Array.isArray(res.data) ? res.data : []);
+      const [statsRes, companiesRes] = await Promise.allSettled([
+        placementStatsApi.getAll(),
+        companiesApi.getAll(),
+      ]);
+      if (statsRes.status === 'fulfilled') {
+        setStats(Array.isArray(statsRes.value.data) ? statsRes.value.data : []);
+      } else {
+        setError('Unable to load placement statistics right now. Please try again later.');
+      }
+      if (companiesRes.status === 'fulfilled') {
+        setCompanies(Array.isArray(companiesRes.value.data) ? companiesRes.value.data : []);
+      }
     } catch {
       setError('Unable to load placement statistics right now. Please try again later.');
     } finally {
@@ -173,6 +185,15 @@ export default function PlacementStatisticsPage() {
             </p>
           </div>
         </div>
+
+        {!loading && stats.length > 0 && (
+          <PlacementAnalyticsCharts
+            stats={stats}
+            companies={companies}
+            averagePackage={averagePackage}
+            highestPackage={highestPackage}
+          />
+        )}
 
         {error && (
           <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-[12.5px] text-rose-700 dark:bg-rose-950/40 dark:border-rose-900 dark:text-rose-300">
