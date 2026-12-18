@@ -432,47 +432,75 @@ export default function EventsPage() {
         {selectedEvent && (
           <div className="space-y-4">
             {selectedEvent.posterUrl && (
-              <div className="rounded-lg overflow-hidden border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-[#111113]">
+              <div className="relative rounded-xl overflow-hidden border border-zinc-200 dark:border-white/10 bg-zinc-100 dark:bg-[#111113]">
+                <img
+                  src={selectedEvent.posterUrl}
+                  alt=""
+                  aria-hidden="true"
+                  className="absolute inset-0 w-full h-full object-cover blur-xl scale-110 opacity-25 dark:opacity-30 pointer-events-none"
+                />
                 <img
                   src={selectedEvent.posterUrl}
                   alt={selectedEvent.name}
-                  className="w-full max-h-72 object-contain mx-auto"
+                  className="relative w-full max-h-64 object-contain mx-auto"
                 />
               </div>
             )}
 
-            <div className="flex flex-wrap items-center gap-2">
-              <Badge tone="teal">{selectedEvent.category || 'Event'}</Badge>
-              {selectedEvent.club?.name && (
-                <span className="inline-flex items-center gap-1.5 text-[12px] text-zinc-500 dark:text-zinc-400">
-                  <Users className="w-3.5 h-3.5" />
-                  {selectedEvent.club.name}
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <Badge tone="teal">{selectedEvent.category || 'Event'}</Badge>
+                {selectedEvent.club?.name && (
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-zinc-100 dark:bg-white/[0.06] border border-zinc-200/80 dark:border-white/10 text-[11.5px] font-medium text-zinc-700 dark:text-zinc-300">
+                    <Users className="w-3 h-3 text-zinc-500 dark:text-zinc-400" />
+                    {selectedEvent.club.name}
+                  </span>
+                )}
+              </div>
+            </div>
+
+            <div className="rounded-xl border border-zinc-200/80 dark:border-white/[0.08] bg-zinc-50/60 dark:bg-white/[0.02] p-3.5">
+              <p className="text-[10.5px] font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500 mb-1.5">
+                About Event
+              </p>
+              <p className="text-[13px] text-zinc-700 dark:text-zinc-300 leading-relaxed whitespace-pre-line">
+                {selectedEvent.description || 'No description provided.'}
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div className="rounded-xl border border-zinc-200/80 dark:border-white/[0.08] bg-white dark:bg-[#111113] p-3 flex items-start gap-2.5">
+                <span className="w-7 h-7 rounded-lg bg-zinc-100 dark:bg-white/[0.06] flex items-center justify-center shrink-0">
+                  <CalendarDays className="w-3.5 h-3.5 text-zinc-700 dark:text-zinc-300" />
                 </span>
-              )}
-            </div>
-
-            <p className="text-[13px] text-zinc-700 dark:text-zinc-300 leading-relaxed whitespace-pre-line">
-              {selectedEvent.description || 'No description provided.'}
-            </p>
-
-            <div className="pt-3 border-t border-zinc-200/80 dark:border-white/[0.08] grid grid-cols-1 sm:grid-cols-2 gap-3 text-[12.5px]">
-              <div className="flex items-start gap-2 text-zinc-600 dark:text-zinc-300">
-                <CalendarDays className="w-4 h-4 text-zinc-400 shrink-0 mt-0.5" />
-                <div>
-                  <p className="text-[11px] uppercase tracking-wider text-zinc-400 font-semibold">Date &amp; Time</p>
-                  <p>{selectedEvent.eventDate ? new Date(selectedEvent.eventDate).toLocaleString() : 'Date TBA'}</p>
+                <div className="min-w-0">
+                  <p className="text-[10.5px] font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
+                    Date &amp; Time
+                  </p>
+                  <p className="text-[12.5px] font-medium text-zinc-950 dark:text-white mt-0.5">
+                    {selectedEvent.eventDate
+                      ? new Date(selectedEvent.eventDate).toLocaleString()
+                      : 'Date TBA'}
+                  </p>
                 </div>
               </div>
-              <div className="flex items-start gap-2 text-zinc-600 dark:text-zinc-300">
-                <MapPin className="w-4 h-4 text-zinc-400 shrink-0 mt-0.5" />
-                <div>
-                  <p className="text-[11px] uppercase tracking-wider text-zinc-400 font-semibold">Venue</p>
-                  <p>{selectedEvent.venue || 'Venue TBA'}</p>
+
+              <div className="rounded-xl border border-zinc-200/80 dark:border-white/[0.08] bg-white dark:bg-[#111113] p-3 flex items-start gap-2.5">
+                <span className="w-7 h-7 rounded-lg bg-zinc-100 dark:bg-white/[0.06] flex items-center justify-center shrink-0">
+                  <MapPin className="w-3.5 h-3.5 text-zinc-700 dark:text-zinc-300" />
+                </span>
+                <div className="min-w-0">
+                  <p className="text-[10.5px] font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
+                    Venue
+                  </p>
+                  <p className="text-[12.5px] font-medium text-zinc-950 dark:text-white mt-0.5">
+                    {selectedEvent.venue || 'Venue TBA'}
+                  </p>
                 </div>
               </div>
             </div>
 
-            <div className="pt-2 flex justify-end gap-2.5">
+            <div className="pt-3.5 border-t border-zinc-200/80 dark:border-white/[0.08] flex items-center justify-end gap-2.5">
               <button
                 type="button"
                 onClick={() => setSelectedEvent(null)}

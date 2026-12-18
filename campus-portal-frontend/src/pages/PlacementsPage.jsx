@@ -489,11 +489,17 @@ export default function PlacementsPage() {
           return (
             <div className="space-y-4">
               {selectedDrive.companyPosterUrl && (
-                <div className="rounded-lg overflow-hidden border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-[#111113]">
+                <div className="relative rounded-xl overflow-hidden border border-zinc-200 dark:border-white/10 bg-zinc-100 dark:bg-[#111113]">
+                  <img
+                    src={selectedDrive.companyPosterUrl}
+                    alt=""
+                    aria-hidden="true"
+                    className="absolute inset-0 w-full h-full object-cover blur-xl scale-110 opacity-25 dark:opacity-30 pointer-events-none"
+                  />
                   <img
                     src={selectedDrive.companyPosterUrl}
                     alt={`${selectedDrive.companyName} poster`}
-                    className="w-full max-h-72 object-contain mx-auto"
+                    className="relative w-full max-h-64 object-contain mx-auto"
                   />
                 </div>
               )}
@@ -510,38 +516,63 @@ export default function PlacementsPage() {
               </div>
 
               {user?.role === ROLES.STUDENT && !eligible && reasons.length > 0 && (
-                <div className="p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-[12px] text-rose-700 dark:bg-rose-950/40 dark:border-rose-900 dark:text-rose-300">
+                <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-[12px] text-rose-700 dark:bg-rose-950/40 dark:border-rose-900 dark:text-rose-300">
                   {reasons.join(' • ')}
                 </div>
               )}
 
-              <div className="pt-3 border-t border-zinc-200/80 dark:border-white/[0.08] grid grid-cols-1 sm:grid-cols-2 gap-3 text-[12.5px]">
-                <div className="flex items-start gap-2 text-zinc-600 dark:text-zinc-300">
-                  <Briefcase className="w-4 h-4 text-zinc-400 shrink-0 mt-0.5" />
-                  <div>
-                    <p className="text-[11px] uppercase tracking-wider text-zinc-400 font-semibold">Job Role</p>
-                    <p>{selectedDrive.jobRole || 'Role TBA'}</p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div className="rounded-xl border border-zinc-200/80 dark:border-white/[0.08] bg-white dark:bg-[#111113] p-3 flex items-start gap-2.5">
+                  <span className="w-7 h-7 rounded-lg bg-zinc-100 dark:bg-white/[0.06] flex items-center justify-center shrink-0">
+                    <Briefcase className="w-3.5 h-3.5 text-zinc-700 dark:text-zinc-300" />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-[10.5px] font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
+                      Job Role
+                    </p>
+                    <p className="text-[12.5px] font-medium text-zinc-950 dark:text-white mt-0.5">
+                      {selectedDrive.jobRole || 'Role TBA'}
+                    </p>
                   </div>
                 </div>
-                <div className="flex items-start gap-2 text-zinc-600 dark:text-zinc-300">
-                  <GraduationCap className="w-4 h-4 text-zinc-400 shrink-0 mt-0.5" />
-                  <div>
-                    <p className="text-[11px] uppercase tracking-wider text-zinc-400 font-semibold">Min CGPA</p>
-                    <p>{selectedDrive.minCgpa ?? 'No minimum'}</p>
+
+                <div className="rounded-xl border border-zinc-200/80 dark:border-white/[0.08] bg-white dark:bg-[#111113] p-3 flex items-start gap-2.5">
+                  <span className="w-7 h-7 rounded-lg bg-zinc-100 dark:bg-white/[0.06] flex items-center justify-center shrink-0">
+                    <GraduationCap className="w-3.5 h-3.5 text-zinc-700 dark:text-zinc-300" />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-[10.5px] font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
+                      Min CGPA
+                    </p>
+                    <p className="text-[12.5px] font-medium text-zinc-950 dark:text-white mt-0.5">
+                      {selectedDrive.minCgpa ?? 'No minimum'}
+                    </p>
                   </div>
                 </div>
-                <div className="flex items-start gap-2 text-zinc-600 dark:text-zinc-300">
-                  <Building2 className="w-4 h-4 text-zinc-400 shrink-0 mt-0.5" />
-                  <div>
-                    <p className="text-[11px] uppercase tracking-wider text-zinc-400 font-semibold">Allowed Branches</p>
-                    <p>{selectedDrive.allowedBranches || 'All Branches'}</p>
+
+                <div className="rounded-xl border border-zinc-200/80 dark:border-white/[0.08] bg-white dark:bg-[#111113] p-3 flex items-start gap-2.5">
+                  <span className="w-7 h-7 rounded-lg bg-zinc-100 dark:bg-white/[0.06] flex items-center justify-center shrink-0">
+                    <Building2 className="w-3.5 h-3.5 text-zinc-700 dark:text-zinc-300" />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-[10.5px] font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
+                      Allowed Branches
+                    </p>
+                    <p className="text-[12.5px] font-medium text-zinc-950 dark:text-white mt-0.5">
+                      {selectedDrive.allowedBranches || 'All Branches'}
+                    </p>
                   </div>
                 </div>
-                <div className="flex items-start gap-2 text-zinc-600 dark:text-zinc-300">
-                  <CalendarDays className="w-4 h-4 text-zinc-400 shrink-0 mt-0.5" />
-                  <div>
-                    <p className="text-[11px] uppercase tracking-wider text-zinc-400 font-semibold">Deadline</p>
-                    <p>
+
+                <div className="rounded-xl border border-zinc-200/80 dark:border-white/[0.08] bg-white dark:bg-[#111113] p-3 flex items-start gap-2.5">
+                  <span className="w-7 h-7 rounded-lg bg-zinc-100 dark:bg-white/[0.06] flex items-center justify-center shrink-0">
+                    <CalendarDays className="w-3.5 h-3.5 text-zinc-700 dark:text-zinc-300" />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-[10.5px] font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
+                      Deadline
+                    </p>
+                    <p className="text-[12.5px] font-medium text-zinc-950 dark:text-white mt-0.5">
                       {selectedDrive.deadline
                         ? new Date(selectedDrive.deadline).toLocaleString()
                         : 'Open'}
@@ -550,7 +581,7 @@ export default function PlacementsPage() {
                 </div>
               </div>
 
-              <div className="pt-2 flex justify-end gap-2.5">
+              <div className="pt-3.5 border-t border-zinc-200/80 dark:border-white/[0.08] flex items-center justify-end gap-2.5">
                 <button
                   type="button"
                   onClick={() => setSelectedDrive(null)}
