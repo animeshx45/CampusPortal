@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
-import { MessageSquare, Plus, Search, User } from 'lucide-react';
+import { MessageSquare, Pencil, Plus, Search, Trash2, User } from 'lucide-react';
 import { communityApi } from '../api/endpoints';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import Badge from '../components/common/Badge';
+import ConfirmModal from '../components/common/ConfirmModal';
 import Modal from '../components/common/Modal';
 import { CardGridSkeleton, EmptyState } from '../components/common/Skeletons';
 
@@ -16,15 +17,25 @@ export default function CommunityPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  // Create modal state
+  // Create / Edit modal state
   const [modalOpen, setModalOpen] = useState(false);
+  const [editingId, setEditingId] = useState(null);
   const [name, setName] = useState(user?.name || '');
   const [company, setCompany] = useState('');
   const [content, setContent] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
-  // Detail modal state
+  // Detail & Delete modal state
   const [selectedPost, setSelectedPost] = useState(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState(null);
+  const [deleting, setDeleting] = useState(false);
+
+  const isPostOwner = (post) =>
+    Boolean(
+      user?.email &&
+        post?.authorEmail &&
+        user.email.trim().toLowerCase() === post.authorEmail.trim().toLowerCase()
+    );
 
   const loadPosts = async () => {
     setLoading(true);
@@ -45,9 +56,19 @@ export default function CommunityPage() {
   }, []);
 
   const openCreateModal = () => {
+    setEditingId(null);
     setName(user?.name || '');
     setCompany('');
     setContent('');
+    setModalOpen(true);
+  };
+
+  const openEditModal = (post) => {
+    setEditingId(post.id);
+    setName(post.name || user?.name || '');
+    setCompany(post.company || post.Company || '');
+    setContent(post.content || '');
+    setSelectedPost(null);
     setModalOpen(true);
   };
 
@@ -56,22 +77,51 @@ export default function CommunityPage() {
     if (!content.trim()) return;
     setSubmitting(true);
     setError('');
+    const payload = {
+      name: name.trim() || user?.name || 'Campus Member',
+      company: company.trim() || 'General',
+      content: content.trim(),
+    };
     try {
-      await communityApi.create({
-        name: name.trim() || user?.name || 'Campus Member',
-        company: company.trim() || 'General',
-        content: content.trim(),
-      });
+      if (editingId) {
+        await communityApi.update(editingId, payload);
+        toast.success('Post updated.');
+      } else {
+        await communityApi.create(payload);
+        toast.success('Post shared with the community.');
+      }
       setModalOpen(false);
-      toast.success('Post shared with the community.');
+      setEditingId(null);
       await loadPosts();
     } catch (err) {
       setError(
         (typeof err.response?.data === 'string' ? err.response.data : err.response?.data?.message) ||
-          'Failed to publish post.'
+          (editingId ? 'Failed to update post.' : 'Failed to publish post.')
       );
     } finally {
       setSubmitting(false);
+    }
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!confirmDeleteId) return;
+    setDeleting(true);
+    setError('');
+    try {
+      await communityApi.remove(confirmDeleteId);
+      setPosts((prev) => prev.filter((p) => p.id !== confirmDeleteId));
+      if (selectedPost?.id === confirmDeleteId) {
+        setSelectedPost(null);
+      }
+      toast.success('Post deleted.');
+      setConfirmDeleteId(null);
+    } catch (err) {
+      toast.error(
+        (typeof err.response?.data === 'string' ? err.response.data : err.response?.data?.message) ||
+          'Failed to delete post.'
+      );
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -148,6 +198,7 @@ export default function CommunityPage() {
           {filteredPosts.map((post, idx) => {
             const companyLabel = post.company || post.Company || 'Community Post';
             const authorLabel = post.name || 'Campus Member';
+            const canEditOrDelete = isPostOwner(post);
             return (
               <div
                 key={post.id || idx}
@@ -172,7 +223,36 @@ export default function CommunityPage() {
 
                 <div className="mt-3.5 pt-2.5 border-t border-slate-100 flex items-center justify-between text-[11.5px] text-slate-500">
                   <span>{post.id ? `Post #${post.id}` : 'Community'}</span>
-                  <span className="font-medium">Read more</span>
+                  <div className="flex items-center gap-1">
+                    {canEditOrDelete ? (
+                      <>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            openEditModal(post);
+                          }}
+                          className="syncra-btn-ghost px-2 h-7"
+                          title="Edit post"
+                        >
+                          <Pencil className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setConfirmDeleteId(post.id);
+                          }}
+                          className="syncra-btn-ghost px-2 h-7 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40"
+                          title="Delete post"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </>
+                    ) : (
+                      <span className="font-medium">Read more</span>
+                    )}
+                  </div>
                 </div>
               </div>
             );
@@ -180,12 +260,19 @@ export default function CommunityPage() {
         </div>
       )}
 
-      {/* Create Post Modal */}
+      {/* Create / Edit Post Modal */}
       <Modal
         isOpen={modalOpen}
-        onClose={() => setModalOpen(false)}
-        title="Share with Community"
-        subtitle="Post an interview experience, placement tip, or campus discussion."
+        onClose={() => {
+          setModalOpen(false);
+          setEditingId(null);
+        }}
+        title={editingId ? 'Edit Post' : 'Share with Community'}
+        subtitle={
+          editingId
+            ? 'Update your community post details.'
+            : 'Post an interview experience, placement tip, or campus discussion.'
+        }
         maxWidth="max-w-lg"
       >
         <form onSubmit={handleSubmit} className="space-y-4">
@@ -207,7 +294,7 @@ export default function CommunityPage() {
 
             <div>
               <label className="syncra-field-label" htmlFor="community-company">
-                Company / Topic
+                Title / Company
               </label>
               <input
                 id="community-company"
@@ -215,7 +302,7 @@ export default function CommunityPage() {
                 required
                 value={company}
                 onChange={(e) => setCompany(e.target.value)}
-                placeholder="e.g. Google, TCS, Campus"
+                placeholder="e.g. MICROSOFT SDE INTERVIEW EXPERIENCE"
                 className="syncra-input"
               />
             </div>
@@ -239,14 +326,17 @@ export default function CommunityPage() {
           <div className="flex justify-end gap-2.5 pt-1">
             <button
               type="button"
-              onClick={() => setModalOpen(false)}
+              onClick={() => {
+                setModalOpen(false);
+                setEditingId(null);
+              }}
               disabled={submitting}
               className="syncra-btn-ghost"
             >
               Cancel
             </button>
             <button type="submit" disabled={submitting} className="syncra-btn-primary">
-              {submitting ? 'Posting...' : 'Publish Post'}
+              {submitting ? 'Saving...' : editingId ? 'Save Changes' : 'Publish Post'}
             </button>
           </div>
         </form>
@@ -264,9 +354,6 @@ export default function CommunityPage() {
         {selectedPost && (
           <div className="space-y-4">
             <div className="flex flex-wrap items-center gap-2">
-              <Badge tone="teal">
-                {selectedPost.company || selectedPost.Company || 'General'}
-              </Badge>
               <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-zinc-100 dark:bg-white/[0.06] border border-zinc-200/80 dark:border-white/10 text-[11.5px] font-medium text-zinc-700 dark:text-zinc-300">
                 <User className="w-3 h-3 text-zinc-500 dark:text-zinc-400" />
                 {selectedPost.name || 'Campus Member'}
@@ -279,7 +366,27 @@ export default function CommunityPage() {
               </p>
             </div>
 
-            <div className="pt-2 border-t border-zinc-200/80 dark:border-white/[0.08] flex justify-end">
+            <div className="pt-2 border-t border-zinc-200/80 dark:border-white/[0.08] flex items-center justify-end gap-2">
+              {isPostOwner(selectedPost) && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => openEditModal(selectedPost)}
+                    className="syncra-btn-secondary inline-flex items-center gap-1.5"
+                  >
+                    <Pencil className="w-3.5 h-3.5" />
+                    Edit
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setConfirmDeleteId(selectedPost.id)}
+                    className="syncra-btn-ghost text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 inline-flex items-center gap-1.5"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                    Delete
+                  </button>
+                </>
+              )}
               <button
                 type="button"
                 onClick={() => setSelectedPost(null)}
@@ -291,6 +398,15 @@ export default function CommunityPage() {
           </div>
         )}
       </Modal>
+
+      <ConfirmModal
+        isOpen={Boolean(confirmDeleteId)}
+        onClose={() => setConfirmDeleteId(null)}
+        onConfirm={handleConfirmDelete}
+        loading={deleting}
+        title="Delete post?"
+        message="This will permanently remove your community post."
+      />
     </div>
   );
 }

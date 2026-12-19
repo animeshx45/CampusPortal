@@ -1,0 +1,21 @@
+package com.springai.campus_portal.Modals;
+
+import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Entity
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
+public class Community {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+    private String name;
+    private String company;
+    private String authorEmail;
+    @Column(columnDefinition = "TEXT")
+    private String content;
+}

@@ -66,6 +66,8 @@ export const API_URLS = {
   COMMUNITY: {
     LIST: '/api/community',
     CREATE: '/api/community',
+    UPDATE: (id) => `/api/community/${id}`,
+    DELETE: (id) => `/api/community/${id}`,
   },
 };
 
@@ -151,5 +153,8 @@ export const feedbackApi = {
 export const communityApi = {
   getAll: () => axiosClient.get(API_URLS.COMMUNITY.LIST),
   create: (communityPayload) => axiosClient.post(API_URLS.COMMUNITY.CREATE, communityPayload),
+  update: (id, communityPayload) =>
+    axiosClient.put(API_URLS.COMMUNITY.UPDATE(id), communityPayload),
+  remove: (id) => axiosClient.delete(API_URLS.COMMUNITY.DELETE(id)),
 };
 

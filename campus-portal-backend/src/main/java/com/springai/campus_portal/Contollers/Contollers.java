@@ -8,10 +8,15 @@ import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
+
 import java.util.List;
 @RestController
-@CrossOrigin(origins = "http://localhost:5173")
+@CrossOrigin(origins = "https://campusportal-sandy.vercel.app")
 public class Contollers {
+    @Autowired
+    CommunityService communityService;
+    @Autowired
+    OTPService otpService;
     @Autowired
     private PlacmentStacticsService placmentStacticsService;
     @Autowired
@@ -151,5 +156,35 @@ public class Contollers {
     public ResponseEntity<String> deleteStactics(@PathVariable Long id){
         placmentStacticsService.deleteplacmentStactics(id);
         return ResponseEntity.ok().body("Deleted Scuccus");
+    }
+    @PostMapping("/api/auth/sendOtp/{email}")
+    public ResponseEntity<String> sendotp(@PathVariable String email){
+        return otpService.sendotp(email);
+    }
+    @PostMapping("/api/auth/verifyOtp/{email}/{OTP}")
+    public ResponseEntity<Boolean> verifyotp(@PathVariable String email,@PathVariable Integer OTP){
+        return otpService.Verifyotp(email,OTP);
+    }
+    @PostMapping("/api/community")
+    @PreAuthorize("hasAnyRole('TNP','CLUB_COORDINATOR','ADMIN','STUDENT')")
+    public ResponseEntity<String> setCommunity(@RequestBody Community community, Authentication authentication){
+        communityService.setCommunity(community, authentication.getName());
+        return ResponseEntity.ok("Community Added");
+    }
+    @GetMapping("/api/community")
+    @PreAuthorize("hasAnyRole('TNP','CLUB_COORDINATOR','ADMIN','STUDENT')")
+    public ResponseEntity<List<Community>> getCommunity(){
+        List<Community> list = communityService.getCommunity();
+        return ResponseEntity.ok().body(list);
+    }
+    @PutMapping("/api/community/{id}")
+    @PreAuthorize("hasAnyRole('TNP','CLUB_COORDINATOR','ADMIN','STUDENT')")
+    public ResponseEntity<String> updateCommunity(@PathVariable Long id, @RequestBody Community community, Authentication authentication){
+        return communityService.updateCommunity(id, community, authentication.getName());
+    }
+    @DeleteMapping("/api/community/{id}")
+    @PreAuthorize("hasAnyRole('TNP','CLUB_COORDINATOR','ADMIN','STUDENT')")
+    public ResponseEntity<String> deleteCommunity(@PathVariable Long id, Authentication authentication){
+        return communityService.deleteCommunity(id, authentication.getName());
     }
 }
