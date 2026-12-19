@@ -2,12 +2,14 @@ package com.springai.campus_portal.Contollers;
 import com.springai.campus_portal.Modals.*;
 import com.springai.campus_portal.Services.*;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 import java.util.List;
 @RestController
@@ -15,6 +17,8 @@ import java.util.List;
 public class Contollers {
     @Autowired
     CommunityService communityService;
+    @Autowired
+    private SSEService sseService;
     @Autowired
     OTPService otpService;
     @Autowired
@@ -186,5 +190,10 @@ public class Contollers {
     @PreAuthorize("hasAnyRole('TNP','CLUB_COORDINATOR','ADMIN','STUDENT')")
     public ResponseEntity<String> deleteCommunity(@PathVariable Long id, Authentication authentication){
         return communityService.deleteCommunity(id, authentication.getName());
+    }
+    @GetMapping(value = "/api/notifications/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+    @PreAuthorize("hasAnyRole('TNP','CLUB_COORDINATOR','ADMIN','STUDENT')")
+    public SseEmitter streamNotifications() {
+        return sseService.subscribe();
     }
 }

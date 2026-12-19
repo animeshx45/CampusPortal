@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import {
   BarChart3,
+  Bell,
   Briefcase,
   CalendarDays,
   ChevronDown,
@@ -20,7 +21,8 @@ import {
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
 import { useToast } from '../../context/ToastContext';
-import { feedbackApi } from '../../api/endpoints';
+import { API_BASE_URL } from '../../api/axiosClient';
+import { API_URLS, feedbackApi } from '../../api/endpoints';
 import { ROLE_LABELS } from '../../models/entities';
 import ChatWidget from '../common/ChatWidget';
 import CampusPortalLogo from '../common/CampusPortalLogo';
@@ -47,6 +49,9 @@ export default function AppLayout() {
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [feedback, setFeedback] = useState('');
   const [feedbackSending, setFeedbackSending] = useState(false);
+  const [notifications, setNotifications] = useState([]);
+  const [unreadCount, setUnreadCount] = useState(0);
+  const [notifOpen, setNotifOpen] = useState(false);
   const searchInputRef = useRef(null);
 
   useEffect(() => {
@@ -72,6 +77,78 @@ export default function AppLayout() {
       setTimeout(() => searchInputRef.current?.focus(), 50);
     }
   }, [searchOpen]);
+
+  // Real-time SSE notifications listener (supports JWT Authorization header)
+  useEffect(() => {
+    const token = localStorage.getItem('campus_portal_token');
+    if (!token) return undefined;
+
+    let cancelled = false;
+    let controller = new AbortController();
+    let reconnectTimer = null;
+
+    const connectSse = async () => {
+      try {
+        controller = new AbortController();
+        const response = await fetch(`${API_BASE_URL}${API_URLS.NOTIFICATIONS.STREAM}`, {
+          method: 'GET',
+          headers: {
+            Authorization: `Bearer ${token}`,
+            Accept: 'text/event-stream',
+          },
+          credentials: 'include',
+          signal: controller.signal,
+        });
+
+        if (!response.ok || !response.body) {
+          throw new Error(`SSE HTTP ${response.status}`);
+        }
+
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder('utf-8');
+        let buffer = '';
+
+        while (!cancelled) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const events = buffer.split(/\r?\n\r?\n/);
+          buffer = events.pop() || '';
+
+          for (const rawEvent of events) {
+            const dataLines = rawEvent
+              .split(/\r?\n/)
+              .filter((line) => line.startsWith('data:'))
+              .map((line) => line.slice(5).trim());
+            if (dataLines.length === 0) continue;
+            const message = dataLines.join('\n');
+            if (!message) continue;
+
+            setNotifications((prev) => [
+              { id: `${Date.now()}-${Math.random()}`, message, time: new Date().toLocaleTimeString() },
+              ...prev.slice(0, 19),
+            ]);
+            setUnreadCount((prev) => prev + 1);
+            toast.info(message);
+          }
+        }
+      } catch (err) {
+        if (err?.name === 'AbortError' || cancelled) return;
+      }
+
+      if (!cancelled) {
+        reconnectTimer = setTimeout(connectSse, 5000);
+      }
+    };
+
+    connectSse();
+
+    return () => {
+      cancelled = true;
+      if (reconnectTimer) clearTimeout(reconnectTimer);
+      controller.abort();
+    };
+  }, [toast]);
 
   const handleGlobalSearch = (e) => {
     e.preventDefault();
@@ -235,6 +312,67 @@ export default function AppLayout() {
             >
               <Search className="w-4 h-4" />
             </button>
+
+            {/* Live SSE Notifications Bell */}
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => {
+                  setNotifOpen((prev) => !prev);
+                  setUnreadCount(0);
+                }}
+                aria-label="Notifications"
+                title="Live Notifications"
+                className="relative p-2 rounded-md text-zinc-500 hover:text-zinc-950 dark:text-[#9A9A9E] dark:hover:text-white transition-colors cursor-pointer"
+              >
+                <Bell className="w-4 h-4" />
+                {unreadCount > 0 && (
+                  <span className="absolute top-1 right-1 min-w-[15px] h-[15px] px-1 rounded-full bg-emerald-500 text-white text-[9.5px] font-bold flex items-center justify-center leading-none">
+                    {unreadCount > 9 ? '9+' : unreadCount}
+                  </span>
+                )}
+              </button>
+
+              {notifOpen && (
+                <>
+                  <div className="fixed inset-0 z-20" onClick={() => setNotifOpen(false)} />
+                  <div className="absolute right-0 mt-2 w-72 sm:w-80 bg-white dark:bg-[#0B0B0D] rounded-xl border border-zinc-200 dark:border-white/10 shadow-2xl z-30 overflow-hidden">
+                    <div className="px-3.5 py-2.5 border-b border-zinc-100 dark:border-white/[0.08] flex items-center justify-between">
+                      <span className="text-[12.5px] font-semibold text-zinc-950 dark:text-white">
+                        Live Alerts
+                      </span>
+                      {notifications.length > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => setNotifications([])}
+                          className="text-[11px] font-medium text-zinc-500 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white cursor-pointer"
+                        >
+                          Clear
+                        </button>
+                      )}
+                    </div>
+                    <div className="max-h-64 overflow-y-auto divide-y divide-zinc-100 dark:divide-white/[0.06]">
+                      {notifications.length === 0 ? (
+                        <p className="px-4 py-6 text-center text-[12px] text-zinc-500 dark:text-zinc-400">
+                          No live notifications yet.
+                        </p>
+                      ) : (
+                        notifications.map((n) => (
+                          <div key={n.id} className="px-3.5 py-2.5 space-y-0.5">
+                            <p className="text-[12.5px] text-zinc-800 dark:text-zinc-200 font-medium">
+                              {n.message}
+                            </p>
+                            <p className="text-[10.5px] text-zinc-400 dark:text-zinc-500">
+                              {n.time}
+                            </p>
+                          </div>
+                        ))
+                      )}
+                    </div>
+                  </div>
+                </>
+              )}
+            </div>
 
             <button
               type="button"

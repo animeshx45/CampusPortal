@@ -69,6 +69,9 @@ export const API_URLS = {
     UPDATE: (id) => `/api/community/${id}`,
     DELETE: (id) => `/api/community/${id}`,
   },
+  NOTIFICATIONS: {
+    STREAM: '/api/notifications/stream',
+  },
 };
 
 export const authApi = {
