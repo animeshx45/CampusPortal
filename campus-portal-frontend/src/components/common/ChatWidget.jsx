@@ -238,6 +238,7 @@ export default function ChatWidget() {
       {/* Floating Launcher Button */}
       <button
         type="button"
+        data-tour="ask-ai"
         onClick={() => setOpen((prev) => !prev)}
         aria-label={open ? 'Close AI assistant' : 'Open AI assistant'}
         className="h-10 px-4 rounded-lg bg-zinc-950 text-white hover:bg-zinc-800 dark:bg-white dark:text-black dark:hover:bg-zinc-200 shadow-lg hover:shadow-xl flex items-center gap-2 text-[12.5px] font-semibold transition-all active:scale-95 cursor-pointer"

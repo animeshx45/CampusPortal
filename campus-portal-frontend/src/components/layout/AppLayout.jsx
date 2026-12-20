@@ -32,11 +32,11 @@ import OnboardingTourModal from '../common/OnboardingTourModal';
 
 const NAV_ITEMS = [
   { to: '/', label: 'Dashboard', icon: LayoutGrid, end: true },
-  { to: '/events', label: 'Events', icon: CalendarDays },
-  { to: '/clubs', label: 'Clubs', icon: Users },
-  { to: '/placements', label: 'Placements', icon: Briefcase },
-  { to: '/placement-statistics', label: 'Stats', icon: BarChart3 },
-  { to: '/community', label: 'Community', icon: MessageSquare },
+  { to: '/events', label: 'Events', icon: CalendarDays, tourId: 'events' },
+  { to: '/clubs', label: 'Clubs', icon: Users, tourId: 'clubs' },
+  { to: '/placements', label: 'Placements', icon: Briefcase, tourId: 'placements' },
+  { to: '/placement-statistics', label: 'Stats', icon: BarChart3, tourId: 'stats' },
+  { to: '/community', label: 'Community', icon: MessageSquare, tourId: 'community' },
 ];
 
 export default function AppLayout() {
@@ -295,11 +295,12 @@ export default function AppLayout() {
 
           {/* Center: Centered Nav Links */}
           <nav className="hidden lg:flex items-center justify-center gap-7">
-            {NAV_ITEMS.map(({ to, label, end }) => (
+            {NAV_ITEMS.map(({ to, label, end, tourId }) => (
               <NavLink
                 key={to}
                 to={to}
                 end={end}
+                data-tour={tourId}
                 className={({ isActive }) =>
                   `text-[13.5px] font-medium transition-colors whitespace-nowrap ${
                     isActive
@@ -317,6 +318,7 @@ export default function AppLayout() {
           <div className="flex items-center justify-end gap-2 sm:gap-2.5 shrink-0">
             <button
               type="button"
+              data-tour="search"
               onClick={() => setSearchOpen(true)}
               aria-label="Search"
               title="Search (/)"
@@ -329,6 +331,7 @@ export default function AppLayout() {
             <div className="relative">
               <button
                 type="button"
+                data-tour="notifications"
                 onClick={() => {
                   setNotifOpen((prev) => !prev);
                   setUnreadCount(0);
