@@ -9,12 +9,16 @@ import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
+import java.io.IOException;
 import java.util.List;
 @RestController
 @CrossOrigin(origins = "https://campusportal-sandy.vercel.app")
 public class Contollers {
+    @Autowired
+    private CloudinaryService cloudinaryService;
     @Autowired
     CommunityService communityService;
     @Autowired
@@ -196,4 +200,10 @@ public class Contollers {
     public SseEmitter streamNotifications() {
         return sseService.subscribe();
     }
+    @PostMapping("/api/upload")
+    public ResponseEntity<String> upload(@RequestParam("file") MultipartFile file ,Authentication authentication) throws IOException {
+            String url = cloudinaryService.uploadImage(file,authentication);
+            return ResponseEntity.ok(url != null ? url : "Profil Photo Added");
+        }
 }
+

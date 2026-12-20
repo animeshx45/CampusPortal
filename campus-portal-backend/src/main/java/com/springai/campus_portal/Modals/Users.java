@@ -4,7 +4,6 @@ import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-
 import java.io.Serializable;
 
 @Entity
@@ -21,4 +20,5 @@ public class Users  implements Serializable {
     @Enumerated(EnumType.STRING)
     private Role role = Role.STUDENT;
     private Long graduation_year;
+    private String ProfilePictureUrl;
 }

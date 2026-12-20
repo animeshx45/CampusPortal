@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Eye, EyeOff } from 'lucide-react';
+import { Camera, Eye, EyeOff } from 'lucide-react';
 import { authApi } from '../api/endpoints';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
@@ -30,7 +30,38 @@ export default function ProfileSettingsPage() {
   const [showRepeat, setShowRepeat] = useState(false);
 
   const [saving, setSaving] = useState(false);
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
   const [feedback, setFeedback] = useState({ type: '', message: '' });
+
+  const profilePhotoUrl = user?.profilePictureUrl || user?.ProfilePictureUrl || '';
+
+  const handlePhotoChange = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setUploadingPhoto(true);
+    setFeedback({ type: '', message: '' });
+    try {
+      const uploadRes = await authApi.uploadProfilePhoto(file);
+      const returnedText = typeof uploadRes?.data === 'string' ? uploadRes.data.trim() : '';
+      if (returnedText.startsWith('http')) {
+        updateLocalUser({ profilePictureUrl: returnedText });
+      } else {
+        const meRes = await authApi.getMe();
+        if (meRes?.data && typeof meRes.data === 'object') {
+          updateLocalUser(meRes.data);
+        }
+      }
+      toast.success('Profile photo updated.');
+    } catch (err) {
+      toast.error(
+        (typeof err.response?.data === 'string' ? err.response.data : err.response?.data?.message) ||
+          'Failed to upload profile photo.'
+      );
+    } finally {
+      setUploadingPhoto(false);
+    }
+  };
 
   const displayName = name || email?.split('@')[0] || 'User';
   const initials = displayName
@@ -126,13 +157,34 @@ export default function ProfileSettingsPage() {
         <div className="p-5 space-y-5">
           {/* Avatar Row */}
           <div className="flex items-center gap-3.5">
-            <div className="w-12 h-12 rounded-lg bg-zinc-950 dark:bg-white text-white dark:text-black text-[15px] font-semibold flex items-center justify-center shrink-0">
-              {initials}
-            </div>
+            <label
+              className="relative w-12 h-12 rounded-lg overflow-hidden bg-zinc-950 dark:bg-white text-white dark:text-black text-[15px] font-semibold flex items-center justify-center shrink-0 cursor-pointer group border border-zinc-200 dark:border-white/10"
+              title="Click to change profile photo"
+            >
+              {profilePhotoUrl ? (
+                <img
+                  src={profilePhotoUrl}
+                  alt={displayName}
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                <span>{initials}</span>
+              )}
+              <span className="absolute inset-0 bg-black/55 text-white opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                <Camera className="w-4 h-4" />
+              </span>
+              <input
+                type="file"
+                accept="image/*"
+                disabled={uploadingPhoto}
+                onChange={handlePhotoChange}
+                className="hidden"
+              />
+            </label>
             <div>
               <p className="text-[14.5px] font-semibold text-slate-900">{displayName}</p>
               <p className="text-[12px] text-slate-500 mt-0.5">
-                {email || 'CampusPortal Account'}
+                {uploadingPhoto ? 'Uploading photo...' : email || 'CampusPortal Account'}
               </p>
             </div>
           </div>

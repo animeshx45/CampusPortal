@@ -13,23 +13,30 @@ import org.springframework.stereotype.Service;
 @Service
 public class UsersService implements UserDetailsService {
     @Autowired
+    private CloudinaryService cloudinaryService;
+    @Autowired
+    private OTPService otpService;
+    @Autowired
     private MailService mailService;
     private BCryptPasswordEncoder encoder = new BCryptPasswordEncoder(12);
     @Autowired
     private UserRepo userRepo;
     @Override
     public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
-        Users existinguser = userRepo.findByEmail(email);
+        Users existinguser = userRepo.findByEmailIgnoreCase((email));
         if (existinguser == null){
             throw  new UsernameNotFoundException("User not Found 404!");
         }
         return new PrincipalUsers(existinguser);
     }
     public ResponseEntity<?> register(Users users) {
-        if(userRepo.findByEmail(users.getEmail()) != null){
+        if(userRepo.findByEmailIgnoreCase(users.getEmail()) != null){
             return ResponseEntity.badRequest().body("Email already Exists");
         }
         else{
+            if (!otpService.flag){
+                return ResponseEntity.badRequest().body("OTP IS NOT Verified");
+            }
             if (users.getRole() == null){
                 users.setRole(Role.STUDENT);
             }
@@ -55,12 +62,11 @@ If you did not create this account, please contact our support team immediately.
 Best Regards,
 Campus Portal Team
 """);
-
         }
         return ResponseEntity.ok().body(users);
     }
     public ResponseEntity<Users> updateProfil(Users users) {
-        Users existingUsers = userRepo.findByEmail(users.getEmail());
+        Users existingUsers = userRepo.findByEmailIgnoreCase(users.getEmail());
         existingUsers.setName(users.getName());
         existingUsers.setBranch(users.getBranch());
         existingUsers.setCgpa(users.getCgpa());
@@ -69,7 +75,7 @@ Campus Portal Team
         return ResponseEntity.ok().body(existingUsers);
     }
     public ResponseEntity<String> updatePassword(Users users,String password,String newpassword) {
-        Users users1 = userRepo.findByEmail(users.getEmail());
+        Users users1 = userRepo.findByEmailIgnoreCase(users.getEmail());
         boolean Matches = encoder.matches(password, users1.getPassword());
         if (Matches){
             users1.setPassword(encoder.encode(newpassword));
@@ -79,7 +85,7 @@ Campus Portal Team
         return ResponseEntity.badRequest().body("OldPassword is Incorrect");
     }
     public ResponseEntity<?> getProfil(String email) {
-        Users user = userRepo.findByEmail(email);
+        Users user = userRepo.findByEmailIgnoreCase(email);
         if (user == null) {
             return ResponseEntity.notFound().build();
         }
@@ -90,7 +96,8 @@ Campus Portal Team
                 user.getBranch(),
                 user.getCgpa(),
                 user.getRole(),
-                user.getGraduation_year()
+                user.getGraduation_year(),
+                user.getProfilePictureUrl()
         );
         return ResponseEntity.ok(safeUser);
     }

@@ -9,6 +9,7 @@ export const API_URLS = {
     LOGIN: '/api/auth/login',
     ME: '/api/auth/me',
     PROFILE: '/api/auth/profile',
+    UPLOAD_PROFILE_PHOTO: '/api/upload',
     SEND_OTP: (email) => `/api/auth/sendOtp/${encodeURIComponent(email)}`,
     VERIFY_OTP: (email, otp) =>
       `/api/auth/verifyOtp/${encodeURIComponent(email)}/${encodeURIComponent(otp)}`,
@@ -79,6 +80,13 @@ export const authApi = {
   login: (credentials) => axiosClient.post(API_URLS.AUTH.LOGIN, credentials),
   getMe: () => axiosClient.get(API_URLS.AUTH.ME),
   updateProfile: (profilePayload) => axiosClient.put(API_URLS.AUTH.PROFILE, profilePayload),
+  uploadProfilePhoto: (file) => {
+    const formData = new FormData();
+    formData.append('file', file);
+    return axiosClient.post(API_URLS.AUTH.UPLOAD_PROFILE_PHOTO, formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
+  },
   sendOtp: (email) => axiosClient.post(API_URLS.AUTH.SEND_OTP(email)),
   verifyOtp: (email, otp) => axiosClient.post(API_URLS.AUTH.VERIFY_OTP(email, otp)),
   changePassword: (userPayload, password, newpassword) =>
