@@ -257,52 +257,51 @@ export default function AppLayout() {
         </div>
       )}
 
-      {/* Top Cursor-Style Seamless Horizontal Navbar */}
-      <header className="h-[64px] bg-[#FAFAFA]/90 dark:bg-black/90 backdrop-blur-md sticky top-0 z-40">
-        <div className="h-full max-w-[1160px] mx-auto px-4 sm:px-6 flex items-center justify-between gap-6">
-          {/* Left: Brand + Clean Text Nav Links */}
-          <div className="flex items-center gap-8 min-w-0">
-            <div className="flex items-center gap-2.5 shrink-0">
-              <button
-                type="button"
-                onClick={() => setMobileNavOpen(true)}
-                className="lg:hidden w-8 h-8 rounded-md text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-white/[0.06] flex items-center justify-center"
-                aria-label="Open navigation"
-              >
-                <Menu className="w-4 h-4" />
-              </button>
+      {/* Top Grok-Style 3-Zone Centered Navbar */}
+      <header className="h-[68px] bg-[#FAFAFA]/85 dark:bg-black/85 backdrop-blur-md sticky top-0 z-40">
+        <div className="h-full max-w-[1280px] mx-auto px-4 sm:px-8 flex items-center justify-between lg:grid lg:grid-cols-[1fr_auto_1fr] gap-4">
+          {/* Left: Brand */}
+          <div className="flex items-center gap-2.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => setMobileNavOpen(true)}
+              className="lg:hidden w-8 h-8 rounded-full text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-white/[0.06] flex items-center justify-center"
+              aria-label="Open navigation"
+            >
+              <Menu className="w-4 h-4" />
+            </button>
 
-              <button
-                type="button"
-                onClick={() => navigate('/')}
-                className="flex items-center cursor-pointer"
-              >
-                <CampusPortalLogo size="sm" />
-              </button>
-            </div>
-
-            <nav className="hidden lg:flex items-center gap-6">
-              {NAV_ITEMS.map(({ to, label, end }) => (
-                <NavLink
-                  key={to}
-                  to={to}
-                  end={end}
-                  className={({ isActive }) =>
-                    `text-[13.5px] font-medium transition-colors whitespace-nowrap ${
-                      isActive
-                        ? 'text-zinc-950 dark:text-white'
-                        : 'text-zinc-500 hover:text-zinc-950 dark:text-[#9A9A9E] dark:hover:text-white'
-                    }`
-                  }
-                >
-                  {label}
-                </NavLink>
-              ))}
-            </nav>
+            <button
+              type="button"
+              onClick={() => navigate('/')}
+              className="flex items-center cursor-pointer"
+            >
+              <CampusPortalLogo size="sm" />
+            </button>
           </div>
 
-          {/* Right: Clean Icon Actions + Cursor-Style High-Contrast Button */}
-          <div className="flex items-center gap-3 shrink-0">
+          {/* Center: Centered Nav Links */}
+          <nav className="hidden lg:flex items-center justify-center gap-7">
+            {NAV_ITEMS.map(({ to, label, end }) => (
+              <NavLink
+                key={to}
+                to={to}
+                end={end}
+                className={({ isActive }) =>
+                  `text-[13.5px] font-medium transition-colors whitespace-nowrap ${
+                    isActive
+                      ? 'text-zinc-950 dark:text-white'
+                      : 'text-zinc-500 hover:text-zinc-950 dark:text-[#9A9A9E] dark:hover:text-white'
+                  }`
+                }
+              >
+                {label}
+              </NavLink>
+            ))}
+          </nav>
+
+          {/* Right: Utility Icons + Outlined Pill Account Button */}
+          <div className="flex items-center justify-end gap-2 sm:gap-2.5 shrink-0">
             <button
               type="button"
               onClick={() => setSearchOpen(true)}
@@ -388,7 +387,7 @@ export default function AppLayout() {
               <button
                 type="button"
                 onClick={() => setMenuOpen((prev) => !prev)}
-                className="h-[34px] px-3.5 rounded-md bg-zinc-950 text-white hover:bg-zinc-800 dark:bg-white dark:text-black dark:hover:bg-zinc-200 flex items-center gap-2 text-[13px] font-semibold transition-colors cursor-pointer"
+                className="h-9 px-4 rounded-full border border-zinc-300 dark:border-white/20 bg-transparent text-zinc-950 dark:text-white hover:bg-zinc-100 dark:hover:bg-white/[0.08] flex items-center gap-2 text-[13px] font-medium transition-colors cursor-pointer"
               >
                 <span>{displayName.split(' ')[0]}</span>
                 <ChevronDown className="w-3.5 h-3.5 opacity-70" />
