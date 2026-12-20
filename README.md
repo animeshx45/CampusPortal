@@ -2,7 +2,7 @@
 
 A full-stack **Campus Events & Placement Management Portal** built with **Spring Boot**, **React**, **MySQL**, **Redis**, and **Spring AI** — designed to unify placement drives, club events, placement analytics, and student community discussions in one platform.
 
-**Live Demo:** [campusportal-sandy.vercel.app](https://campusportal-sandy.vercel.app)
+**Live Demo:** [campusportal.me](https://campusportal.me)
 
 ---
 

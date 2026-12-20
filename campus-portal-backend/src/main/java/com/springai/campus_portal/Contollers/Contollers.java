@@ -15,8 +15,10 @@ import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 import java.io.IOException;
 import java.util.List;
 @RestController
-@CrossOrigin(origins = "https://campusportal-sandy.vercel.app")
+@CrossOrigin(origins = {"https://campusportal.me", "https://www.campusportal.me", "https://campusportal-sandy.vercel.app", "http://localhost:5173"})
 public class Contollers {
+    @Autowired
+    private AcdemicCalenderService acdemicCalenderService;
     @Autowired
     private CloudinaryService cloudinaryService;
     @Autowired
@@ -204,6 +206,13 @@ public class Contollers {
     public ResponseEntity<String> upload(@RequestParam("file") MultipartFile file ,Authentication authentication) throws IOException {
             cloudinaryService.uploadImage(file,authentication);
             return ResponseEntity.ok("Profil Photo Added");
-        }
+    }
+    @PostMapping("/api/upload/AcdemicCalender")
+    @PreAuthorize("hasRole('TNP')")
+    public ResponseEntity<?> uploadCalender(@RequestParam("file") MultipartFile file){
+        acdemicCalenderService.uploadCalender(file);
+        return ResponseEntity.ok("Calender Uploaded");
+    }
+
 }
 

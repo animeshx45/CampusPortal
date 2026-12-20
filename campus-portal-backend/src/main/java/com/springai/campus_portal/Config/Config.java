@@ -58,7 +58,7 @@ public class Config {
                 )
                 .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)
                 .oauth2Login(oauth -> oauth
-                        .defaultSuccessUrl("http://localhost:5173/?oauth=success", true)
+                        .defaultSuccessUrl("https://campusportal-sandy.vercel.app/?oauth=success", true)
                 );
         return http.build();
     }
@@ -72,6 +72,8 @@ public class Config {
         configuration.setAllowedOriginPatterns(List.of(
                 "http://localhost:5173",
                 "http://localhost:*",
+                "https://campusportal.me",
+                "https://www.campusportal.me",
                 "https://*.vercel.app"
         ));
         configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"));
@@ -81,4 +83,5 @@ public class Config {
         source.registerCorsConfiguration("/**", configuration);
         return source;
     }
+
 }
