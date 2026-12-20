@@ -155,24 +155,32 @@ export default function ProfileSettingsPage() {
         <div className="syncra-card-header">General Information</div>
 
         <div className="p-5 space-y-5">
-          {/* Avatar Row */}
-          <div className="flex items-center gap-3.5">
+          {/* Avatar Row (LinkedIn / Instagram style circular profile photo) */}
+          <div className="flex items-center gap-4 sm:gap-5">
             <label
-              className="relative w-12 h-12 rounded-lg overflow-hidden bg-zinc-950 dark:bg-white text-white dark:text-black text-[15px] font-semibold flex items-center justify-center shrink-0 cursor-pointer group border border-zinc-200 dark:border-white/10"
+              className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-full cursor-pointer group shrink-0"
               title="Click to change profile photo"
             >
-              {profilePhotoUrl ? (
-                <img
-                  src={profilePhotoUrl}
-                  alt={displayName}
-                  className="w-full h-full object-cover"
-                />
-              ) : (
-                <span>{initials}</span>
-              )}
-              <span className="absolute inset-0 bg-black/55 text-white opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                <Camera className="w-4 h-4" />
+              <div className="w-full h-full rounded-full overflow-hidden bg-zinc-950 dark:bg-white text-white dark:text-black text-[22px] sm:text-[26px] font-semibold flex items-center justify-center ring-2 ring-zinc-200 dark:ring-white/15 ring-offset-2 ring-offset-white dark:ring-offset-[#0B0B0D]">
+                {profilePhotoUrl ? (
+                  <img
+                    src={profilePhotoUrl}
+                    alt={displayName}
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <span>{initials}</span>
+                )}
+              </div>
+
+              <span className="absolute inset-0 rounded-full bg-black/45 text-white opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                <Camera className="w-5 h-5" />
               </span>
+
+              <span className="absolute bottom-0 right-0 w-7 h-7 rounded-full bg-zinc-950 text-white dark:bg-white dark:text-black border-2 border-white dark:border-[#0B0B0D] shadow-md flex items-center justify-center">
+                <Camera className="w-3.5 h-3.5" />
+              </span>
+
               <input
                 type="file"
                 accept="image/*"
@@ -181,10 +189,16 @@ export default function ProfileSettingsPage() {
                 className="hidden"
               />
             </label>
-            <div>
-              <p className="text-[14.5px] font-semibold text-slate-900">{displayName}</p>
-              <p className="text-[12px] text-slate-500 mt-0.5">
+
+            <div className="min-w-0">
+              <p className="text-[16px] font-semibold text-zinc-950 dark:text-white truncate">
+                {displayName}
+              </p>
+              <p className="text-[12.5px] text-zinc-500 dark:text-zinc-400 mt-0.5 truncate">
                 {uploadingPhoto ? 'Uploading photo...' : email || 'CampusPortal Account'}
+              </p>
+              <p className="text-[11.5px] text-zinc-400 dark:text-zinc-500 mt-1">
+                Click photo to update
               </p>
             </div>
           </div>
