@@ -150,6 +150,7 @@ export default function RegisterPage() {
     setLoading(true);
     try {
       await register({ ...form, email: form.email.trim(), role: ROLES.STUDENT });
+      localStorage.setItem('campus_portal_show_tour', 'true');
       setSuccess('Account created successfully! Redirecting to sign in...');
       setTimeout(() => navigate('/login'), 1200);
     } catch (err) {

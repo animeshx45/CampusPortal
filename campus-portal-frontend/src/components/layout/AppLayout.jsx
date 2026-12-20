@@ -14,6 +14,7 @@ import {
   Search,
   Send,
   Settings,
+  Sparkles,
   Sun,
   Users,
   X,
@@ -27,6 +28,7 @@ import { ROLE_LABELS } from '../../models/entities';
 import ChatWidget from '../common/ChatWidget';
 import CampusPortalLogo from '../common/CampusPortalLogo';
 import Modal from '../common/Modal';
+import OnboardingTourModal from '../common/OnboardingTourModal';
 
 const NAV_ITEMS = [
   { to: '/', label: 'Dashboard', icon: LayoutGrid, end: true },
@@ -52,7 +54,18 @@ export default function AppLayout() {
   const [notifications, setNotifications] = useState([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [notifOpen, setNotifOpen] = useState(false);
+  const [tourOpen, setTourOpen] = useState(() => {
+    return localStorage.getItem('campus_portal_show_tour') === 'true';
+  });
   const searchInputRef = useRef(null);
+
+  const handleCloseTour = () => {
+    setTourOpen(false);
+    localStorage.removeItem('campus_portal_show_tour');
+    if (user?.email) {
+      localStorage.setItem(`campus_portal_tour_done_${user.email.toLowerCase()}`, 'true');
+    }
+  };
 
   useEffect(() => {
     const handleKeyDown = (e) => {
@@ -418,6 +431,17 @@ export default function AppLayout() {
                     </button>
                     <button
                       type="button"
+                      onClick={() => {
+                        setMenuOpen(false);
+                        setTourOpen(true);
+                      }}
+                      className="w-full flex items-center gap-2.5 px-3.5 py-2 text-[13px] text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-white/[0.06] transition-colors"
+                    >
+                      <Sparkles className="w-4 h-4 text-zinc-400" />
+                      Feature Tour
+                    </button>
+                    <button
+                      type="button"
                       onClick={handleLogout}
                       className="w-full flex items-center gap-2.5 px-3.5 py-2 text-[13px] text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors"
                     >
@@ -628,6 +652,13 @@ export default function AppLayout() {
           </div>
         </form>
       </Modal>
+
+      {/* First-Time Onboarding Feature Tour */}
+      <OnboardingTourModal
+        isOpen={tourOpen}
+        onClose={handleCloseTour}
+        userName={displayName}
+      />
 
       {/* Floating CampusPortal AI Chatbot */}
       <ChatWidget />
