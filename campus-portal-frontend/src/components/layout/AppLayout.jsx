@@ -257,9 +257,9 @@ export default function AppLayout() {
         </div>
       )}
 
-      {/* Top Grok-Style 3-Zone Centered Navbar */}
-      <header className="h-[68px] bg-[#FAFAFA]/85 dark:bg-black/85 backdrop-blur-md sticky top-0 z-40">
-        <div className="h-full max-w-[1280px] mx-auto px-4 sm:px-8 flex items-center justify-between lg:grid lg:grid-cols-[1fr_auto_1fr] gap-4">
+      {/* Top Full-Width 3-Zone Centered Navbar */}
+      <header className="h-[64px] bg-[#FAFAFA]/90 dark:bg-black/90 backdrop-blur-md sticky top-0 z-40">
+        <div className="h-full w-full px-4 sm:px-8 flex items-center justify-between lg:grid lg:grid-cols-[1fr_auto_1fr] gap-4">
           {/* Left: Brand */}
           <div className="flex items-center gap-2.5 shrink-0">
             <button
@@ -387,7 +387,7 @@ export default function AppLayout() {
               <button
                 type="button"
                 onClick={() => setMenuOpen((prev) => !prev)}
-                className="h-9 px-4 rounded-full border border-zinc-300 dark:border-white/20 bg-transparent text-zinc-950 dark:text-white hover:bg-zinc-100 dark:hover:bg-white/[0.08] flex items-center gap-2 text-[13px] font-medium transition-colors cursor-pointer"
+                className="h-[34px] px-3.5 rounded-md bg-zinc-950 text-white hover:bg-zinc-800 dark:bg-white dark:text-black dark:hover:bg-zinc-200 flex items-center gap-2 text-[13px] font-semibold transition-colors cursor-pointer"
               >
                 <span>{displayName.split(' ')[0]}</span>
                 <ChevronDown className="w-3.5 h-3.5 opacity-70" />
