@@ -199,6 +199,10 @@ export default function CommunityPage() {
             const companyLabel = post.company || post.Company || 'Community Post';
             const authorLabel = post.name || 'Campus Member';
             const canEditOrDelete = isPostOwner(post);
+            const avatarUrl =
+              post.authorProfilePictureUrl ||
+              (canEditOrDelete ? user?.profilePictureUrl || user?.ProfilePictureUrl : '');
+            const initial = authorLabel.trim().charAt(0).toUpperCase() || 'U';
             return (
               <div
                 key={post.id || idx}
@@ -206,16 +210,16 @@ export default function CommunityPage() {
                 className="syncra-card syncra-card-hover p-4 sm:p-4.5 flex flex-col justify-between cursor-pointer"
               >
                 <div>
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="w-8.5 h-8.5 rounded-full overflow-hidden bg-slate-100 dark:bg-white/[0.06] text-slate-700 dark:text-zinc-200 flex items-center justify-center shrink-0 border border-zinc-200/70 dark:border-white/10">
-                      {post.authorProfilePictureUrl ? (
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="w-10 h-10 rounded-full overflow-hidden bg-zinc-950 dark:bg-white text-white dark:text-black text-[13px] font-semibold flex items-center justify-center shrink-0 ring-1 ring-zinc-200 dark:ring-white/15">
+                      {avatarUrl ? (
                         <img
-                          src={post.authorProfilePictureUrl}
+                          src={avatarUrl}
                           alt={authorLabel}
                           className="w-full h-full object-cover"
                         />
                       ) : (
-                        <MessageSquare className="w-4 h-4" />
+                        <span>{initial}</span>
                       )}
                     </div>
                     <Badge tone="blue">{authorLabel}</Badge>
