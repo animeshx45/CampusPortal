@@ -202,8 +202,8 @@ public class Contollers {
     }
     @PostMapping("/api/upload")
     public ResponseEntity<String> upload(@RequestParam("file") MultipartFile file ,Authentication authentication) throws IOException {
-            String url = cloudinaryService.uploadImage(file,authentication);
-            return ResponseEntity.ok(url != null ? url : "Profil Photo Added");
+            cloudinaryService.uploadImage(file,authentication);
+            return ResponseEntity.ok("Profil Photo Added");
         }
 }
 
