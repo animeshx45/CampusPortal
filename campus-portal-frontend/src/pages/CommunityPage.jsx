@@ -207,8 +207,16 @@ export default function CommunityPage() {
               >
                 <div>
                   <div className="flex items-start justify-between gap-2">
-                    <div className="w-8.5 h-8.5 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center shrink-0">
-                      <MessageSquare className="w-4 h-4" />
+                    <div className="w-8.5 h-8.5 rounded-full overflow-hidden bg-slate-100 dark:bg-white/[0.06] text-slate-700 dark:text-zinc-200 flex items-center justify-center shrink-0 border border-zinc-200/70 dark:border-white/10">
+                      {post.authorProfilePictureUrl ? (
+                        <img
+                          src={post.authorProfilePictureUrl}
+                          alt={authorLabel}
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        <MessageSquare className="w-4 h-4" />
+                      )}
                     </div>
                     <Badge tone="blue">{authorLabel}</Badge>
                   </div>
@@ -354,8 +362,16 @@ export default function CommunityPage() {
         {selectedPost && (
           <div className="space-y-4">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-zinc-100 dark:bg-white/[0.06] border border-zinc-200/80 dark:border-white/10 text-[11.5px] font-medium text-zinc-700 dark:text-zinc-300">
-                <User className="w-3 h-3 text-zinc-500 dark:text-zinc-400" />
+              <span className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-zinc-100 dark:bg-white/[0.06] border border-zinc-200/80 dark:border-white/10 text-[11.5px] font-medium text-zinc-700 dark:text-zinc-300">
+                {selectedPost.authorProfilePictureUrl ? (
+                  <img
+                    src={selectedPost.authorProfilePictureUrl}
+                    alt={selectedPost.name || 'Campus Member'}
+                    className="w-5 h-5 rounded-full object-cover"
+                  />
+                ) : (
+                  <User className="w-3.5 h-3.5 text-zinc-500 dark:text-zinc-400" />
+                )}
                 {selectedPost.name || 'Campus Member'}
               </span>
             </div>

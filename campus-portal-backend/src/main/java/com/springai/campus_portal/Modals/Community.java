@@ -16,6 +16,7 @@ public class Community {
     private String name;
     private String company;
     private String authorEmail;
+    private String authorProfilePictureUrl;
     @Column(columnDefinition = "TEXT")
     private String content;
 }

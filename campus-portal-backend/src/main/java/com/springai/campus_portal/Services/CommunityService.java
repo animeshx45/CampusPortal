@@ -1,7 +1,9 @@
 package com.springai.campus_portal.Services;
 
 import com.springai.campus_portal.Modals.Community;
+import com.springai.campus_portal.Modals.Users;
 import com.springai.campus_portal.Repository.CommunityRepo;
+import com.springai.campus_portal.Repository.UserRepo;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -14,14 +16,29 @@ import java.util.Optional;
 public class CommunityService {
     @Autowired
     private CommunityRepo communityRepo;
+    @Autowired
+    private UserRepo userRepo;
 
     public void setCommunity(Community community, String authorEmail) {
         community.setAuthorEmail(authorEmail);
+        Users author = authorEmail != null ? userRepo.findByEmailIgnoreCase(authorEmail) : null;
+        if (author != null) {
+            community.setAuthorProfilePictureUrl(author.getProfilePictureUrl());
+        }
         communityRepo.save(community);
     }
 
     public List<Community> getCommunity() {
-        return communityRepo.findAll();
+        List<Community> posts = communityRepo.findAll();
+        for (Community post : posts) {
+            if (post.getAuthorEmail() != null) {
+                Users author = userRepo.findByEmailIgnoreCase(post.getAuthorEmail());
+                if (author != null && author.getProfilePictureUrl() != null) {
+                    post.setAuthorProfilePictureUrl(author.getProfilePictureUrl());
+                }
+            }
+        }
+        return posts;
     }
 
     public ResponseEntity<String> updateCommunity(Long id, Community updated, String requesterEmail) {
