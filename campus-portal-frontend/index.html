@@ -2,7 +2,12 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png" />
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>CampusPortal — Campus Events, Clubs &amp; Placement Drives</title>
     <meta
@@ -26,6 +31,7 @@
       content="Track live placement drives, eligibility, campus events, placement stats, and peer interview experiences in one place."
     />
     <meta property="og:url" content="https://www.campusportal.me/" />
+    <meta property="og:image" content="https://www.campusportal.me/og-logo.png" />
 
     <!-- Twitter / X -->
     <meta name="twitter:card" content="summary" />
@@ -34,15 +40,26 @@
       name="twitter:description"
       content="Track live placement drives, eligibility, campus events, placement stats, and peer interview experiences in one place."
     />
+    <meta name="twitter:image" content="https://www.campusportal.me/og-logo.png" />
 
-    <!-- Structured Data for Google Site Name -->
+    <!-- Structured Data for Google Site Name & Logo -->
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@type": "WebSite",
-        "name": "CampusPortal",
-        "alternateName": ["campusportal.me", "CampusPortal NIT Srinagar"],
-        "url": "https://www.campusportal.me/"
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "name": "CampusPortal",
+            "alternateName": ["campusportal.me", "CampusPortal NIT Srinagar"],
+            "url": "https://www.campusportal.me/"
+          },
+          {
+            "@type": "Organization",
+            "name": "CampusPortal",
+            "url": "https://www.campusportal.me/",
+            "logo": "https://www.campusportal.me/favicon-192x192.png"
+          }
+        ]
       }
     </script>
 
