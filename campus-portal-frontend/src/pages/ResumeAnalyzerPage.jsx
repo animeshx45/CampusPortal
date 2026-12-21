@@ -96,7 +96,7 @@ export default function ResumeAnalyzerPage() {
             Resume Analyzer
           </h1>
           <p className="text-[13.5px] text-zinc-500 dark:text-zinc-400 mt-1">
-            Upload your resume to get an instant AI report covering strengths, gaps, and improvements.
+            Upload your PDF resume to get an instant AI report covering strengths, gaps, and improvements.
           </p>
         </div>
 
@@ -126,7 +126,7 @@ export default function ResumeAnalyzerPage() {
           <input
             ref={fileInputRef}
             type="file"
-            accept=".pdf,.doc,.docx,.png,.jpg,.jpeg"
+            accept=".pdf,.txt"
             onChange={(e) => handleSelectFile(e.target.files?.[0])}
             className="hidden"
           />
@@ -139,7 +139,7 @@ export default function ResumeAnalyzerPage() {
             Click to upload or drag and drop your resume
           </p>
           <p className="mt-1 text-[12px] text-zinc-500 dark:text-zinc-400">
-            PDF, DOCX, PNG, or JPG up to {MAX_FILE_SIZE_MB} MB
+            Text-based PDF (or TXT) up to {MAX_FILE_SIZE_MB} MB
           </p>
         </div>
 
