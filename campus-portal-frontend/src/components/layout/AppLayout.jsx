@@ -6,6 +6,7 @@ import {
   Briefcase,
   CalendarDays,
   ChevronDown,
+  FileSearch,
   LayoutGrid,
   LogOut,
   Menu,
@@ -37,6 +38,7 @@ const NAV_ITEMS = [
   { to: '/placements', label: 'Placements', icon: Briefcase, tourId: 'placements' },
   { to: '/placement-statistics', label: 'Stats', icon: BarChart3, tourId: 'stats' },
   { to: '/community', label: 'Community', icon: MessageSquare, tourId: 'community' },
+  { to: '/resume-analyzer', label: 'Resume AI', icon: FileSearch },
 ];
 
 export default function AppLayout() {

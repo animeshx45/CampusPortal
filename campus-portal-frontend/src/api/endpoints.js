@@ -56,6 +56,7 @@ export const API_URLS = {
   },
   CHAT: {
     ASK: (chat) => `/api/ai/${encodeURIComponent(chat)}`,
+    RESUME_ANALYSER: '/api/resumeAnalyser',
   },
   ARCHIVES: {
     EVENTS: '/api/archives/events',
@@ -149,6 +150,13 @@ export const placementStatsApi = {
 
 export const chatApi = {
   ask: (message) => axiosClient.get(API_URLS.CHAT.ASK(message)),
+  analyzeResume: (file) => {
+    const formData = new FormData();
+    formData.append('file', file);
+    return axiosClient.post(API_URLS.CHAT.RESUME_ANALYSER, formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
+  },
 };
 
 export const archivesApi = {
