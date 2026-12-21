@@ -13,6 +13,12 @@ export const API_URLS = {
     SEND_OTP: (email) => `/api/auth/sendOtp/${encodeURIComponent(email)}`,
     VERIFY_OTP: (email, otp) =>
       `/api/auth/verifyOtp/${encodeURIComponent(email)}/${encodeURIComponent(otp)}`,
+    FORGOT_PASSWORD_SEND: (email) =>
+      `/api/auth/login/forgotPassword/send/${encodeURIComponent(email)}`,
+    FORGOT_PASSWORD_VERIFY: (otp) =>
+      `/api/auth/login/forgotPassword/verify/${encodeURIComponent(otp)}`,
+    FORGOT_PASSWORD_RESET: (newPassword) =>
+      `/api/auth/login/forgotPassword/reset/${encodeURIComponent(newPassword)}`,
     CHANGE_PASSWORD: (password, newpassword) =>
       `/api/auth/change-password/${encodeURIComponent(password)}/${encodeURIComponent(newpassword)}`,
     OAUTH_GOOGLE: `${API_BASE_URL}/oauth2/authorization/google`,
@@ -89,6 +95,10 @@ export const authApi = {
   },
   sendOtp: (email) => axiosClient.post(API_URLS.AUTH.SEND_OTP(email)),
   verifyOtp: (email, otp) => axiosClient.post(API_URLS.AUTH.VERIFY_OTP(email, otp)),
+  forgotPasswordSend: (email) => axiosClient.post(API_URLS.AUTH.FORGOT_PASSWORD_SEND(email)),
+  forgotPasswordVerify: (otp) => axiosClient.post(API_URLS.AUTH.FORGOT_PASSWORD_VERIFY(otp)),
+  forgotPasswordReset: (newPassword) =>
+    axiosClient.post(API_URLS.AUTH.FORGOT_PASSWORD_RESET(newPassword)),
   changePassword: (userPayload, password, newpassword) =>
     axiosClient.post(API_URLS.AUTH.CHANGE_PASSWORD(password, newpassword), userPayload),
 };

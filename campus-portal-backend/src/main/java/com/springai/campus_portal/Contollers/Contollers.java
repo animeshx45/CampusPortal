@@ -213,6 +213,22 @@ public class Contollers {
         acdemicCalenderService.uploadCalender(file);
         return ResponseEntity.ok("Calender Uploaded");
     }
-
+    @PostMapping("/api/auth/register/{email}")
+    @PreAuthorize("hasAnyRole('TNP','CLUB_COORDINATOR','ADMIN','STUDENT')")
+    public ResponseEntity<String> isAlreadyEmail(@PathVariable String email){
+        return usersService.isEmailAlready(email);
+    }
+    @PostMapping("/api/auth/login/forgotPassword/send/{email}")
+    public ResponseEntity<String> forgotpassword(@PathVariable String email){
+        return usersService.forgetPassword(email);
+    }
+    @PostMapping("/api/auth/login/forgotPassword/verify/{OTP}")
+    public ResponseEntity<String> varefiyOtp(@PathVariable Integer OTP){
+        return usersService.varefiyOtp(OTP);
+    }
+    @PostMapping("/api/auth/login/forgotPassword/reset/{newPassword}")
+    public ResponseEntity<String> Updatepassword(@PathVariable String newPassword){
+        return usersService.UpdatePassword(newPassword);
+    }
 }
 

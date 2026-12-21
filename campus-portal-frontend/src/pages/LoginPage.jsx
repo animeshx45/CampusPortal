@@ -1,11 +1,24 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Eye, EyeOff } from 'lucide-react';
+import { authApi } from '../api/endpoints';
 import CampusPortalLogo from '../components/common/CampusPortalLogo';
+import Modal from '../components/common/Modal';
 import { useAuth } from '../context/AuthContext';
+import { useToast } from '../context/ToastContext';
+
+function getErrMsg(err, fallback) {
+  return (
+    err?.response?.data?.message ||
+    (typeof err?.response?.data === 'string' ? err.response.data : '') ||
+    err?.message ||
+    fallback
+  );
+}
 
 export default function LoginPage() {
   const { login } = useAuth();
+  const toast = useToast();
   const navigate = useNavigate();
 
   const [email, setEmail] = useState('');
@@ -13,6 +26,100 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+
+  // Forgot Password Modal state
+  const [forgotOpen, setForgotOpen] = useState(false);
+  const [forgotStep, setForgotStep] = useState(1); // 1: email, 2: otp, 3: new password
+  const [fpEmail, setFpEmail] = useState('');
+  const [fpOtp, setFpOtp] = useState('');
+  const [fpNewPassword, setFpNewPassword] = useState('');
+  const [fpConfirmPassword, setFpConfirmPassword] = useState('');
+  const [fpShowPass, setFpShowPass] = useState(false);
+  const [fpLoading, setFpLoading] = useState(false);
+  const [fpError, setFpError] = useState('');
+  const [fpTimer, setFpTimer] = useState(0);
+
+  useEffect(() => {
+    if (fpTimer <= 0) return undefined;
+    const id = setInterval(() => {
+      setFpTimer((prev) => (prev <= 1 ? 0 : prev - 1));
+    }, 1000);
+    return () => clearInterval(id);
+  }, [fpTimer]);
+
+  const openForgotModal = () => {
+    setForgotStep(1);
+    setFpEmail(email.trim());
+    setFpOtp('');
+    setFpNewPassword('');
+    setFpConfirmPassword('');
+    setFpError('');
+    setFpTimer(0);
+    setForgotOpen(true);
+  };
+
+  const handleSendResetOtp = async (e) => {
+    e?.preventDefault();
+    const targetEmail = fpEmail.trim();
+    if (!targetEmail) return;
+    setFpLoading(true);
+    setFpError('');
+    try {
+      await authApi.forgotPasswordSend(targetEmail);
+      setForgotStep(2);
+      setFpTimer(120);
+      toast.success('OTP sent to your email.');
+    } catch (err) {
+      setFpError(getErrMsg(err, 'Could not send OTP. Check your email.'));
+    } finally {
+      setFpLoading(false);
+    }
+  };
+
+  const handleVerifyResetOtp = async (e) => {
+    e.preventDefault();
+    const cleanOtp = fpOtp.trim();
+    if (!/^\d{6}$/.test(cleanOtp)) {
+      setFpError('Enter the 6-digit OTP sent to your email.');
+      return;
+    }
+    setFpLoading(true);
+    setFpError('');
+    try {
+      await authApi.forgotPasswordVerify(cleanOtp);
+      setForgotStep(3);
+      toast.success('OTP verified! Set your new password.');
+    } catch (err) {
+      setFpError(getErrMsg(err, 'Invalid OTP. Please try again.'));
+    } finally {
+      setFpLoading(false);
+    }
+  };
+
+  const handleResetPassword = async (e) => {
+    e.preventDefault();
+    if (fpNewPassword.length < 6) {
+      setFpError('Password must be at least 6 characters.');
+      return;
+    }
+    if (fpNewPassword !== fpConfirmPassword) {
+      setFpError('Passwords do not match.');
+      return;
+    }
+    setFpLoading(true);
+    setFpError('');
+    try {
+      await authApi.forgotPasswordReset(fpNewPassword);
+      toast.success('Password updated! You can now sign in.');
+      setEmail(fpEmail.trim());
+      setPassword('');
+      setForgotOpen(false);
+    } catch (err) {
+      setFpError(getErrMsg(err, 'Could not update password. Please try again.'));
+    } finally {
+      setFpLoading(false);
+    }
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -94,9 +201,18 @@ export default function LoginPage() {
             </div>
 
             <div>
-              <label className="syncra-field-label" htmlFor="login-password">
-                Password
-              </label>
+              <div className="flex items-center justify-between mb-1.5">
+                <label className="syncra-field-label mb-0" htmlFor="login-password">
+                  Password
+                </label>
+                <button
+                  type="button"
+                  onClick={openForgotModal}
+                  className="text-[12px] font-medium text-zinc-500 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white cursor-pointer"
+                >
+                  Forgot password?
+                </button>
+              </div>
               <div className="relative">
                 <input
                   id="login-password"
@@ -172,6 +288,153 @@ export default function LoginPage() {
           </div>
         </div>
       </div>
+
+      {/* Forgot Password Modal */}
+      <Modal
+        isOpen={forgotOpen}
+        onClose={() => !fpLoading && setForgotOpen(false)}
+        title="Reset Password"
+        subtitle={
+          forgotStep === 1
+            ? 'Enter your registered email to receive a 6-digit OTP.'
+            : forgotStep === 2
+            ? `Enter the OTP sent to ${fpEmail}`
+            : 'Choose a new password for your account.'
+        }
+        maxWidth="max-w-sm"
+      >
+        <div className="space-y-4">
+          {fpError && (
+            <div className="p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-[12px] text-rose-700 dark:bg-rose-950/40 dark:border-rose-900 dark:text-rose-300">
+              {fpError}
+            </div>
+          )}
+
+          {forgotStep === 1 && (
+            <form onSubmit={handleSendResetOtp} className="space-y-3.5">
+              <div>
+                <label className="syncra-field-label" htmlFor="fp-email">
+                  Email
+                </label>
+                <input
+                  id="fp-email"
+                  type="email"
+                  required
+                  value={fpEmail}
+                  onChange={(e) => setFpEmail(e.target.value)}
+                  placeholder="name@college.edu"
+                  className="syncra-input"
+                />
+              </div>
+              <button type="submit" disabled={fpLoading} className="syncra-btn-primary w-full">
+                {fpLoading ? 'Sending OTP...' : 'Send OTP'}
+              </button>
+            </form>
+          )}
+
+          {forgotStep === 2 && (
+            <form onSubmit={handleVerifyResetOtp} className="space-y-3.5">
+              <div>
+                <label className="syncra-field-label" htmlFor="fp-otp">
+                  6-Digit OTP
+                </label>
+                <input
+                  id="fp-otp"
+                  type="text"
+                  inputMode="numeric"
+                  maxLength={6}
+                  required
+                  value={fpOtp}
+                  onChange={(e) => setFpOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                  placeholder="Enter 6-digit OTP"
+                  className="syncra-input text-center tracking-[0.25em] font-semibold"
+                />
+              </div>
+
+              <div className="flex items-center justify-between text-[12px] text-zinc-500 dark:text-zinc-400">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setForgotStep(1);
+                    setFpError('');
+                  }}
+                  className="hover:underline cursor-pointer"
+                >
+                  Change email
+                </button>
+                {fpTimer > 0 ? (
+                  <span>
+                    Resend in {Math.floor(fpTimer / 60)}:{String(fpTimer % 60).padStart(2, '0')}
+                  </span>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={handleSendResetOtp}
+                    disabled={fpLoading}
+                    className="font-medium text-zinc-950 dark:text-white hover:underline cursor-pointer"
+                  >
+                    Resend OTP
+                  </button>
+                )}
+              </div>
+
+              <button type="submit" disabled={fpLoading} className="syncra-btn-primary w-full">
+                {fpLoading ? 'Verifying...' : 'Verify OTP'}
+              </button>
+            </form>
+          )}
+
+          {forgotStep === 3 && (
+            <form onSubmit={handleResetPassword} className="space-y-3.5">
+              <div>
+                <label className="syncra-field-label" htmlFor="fp-new-pass">
+                  New Password
+                </label>
+                <div className="relative">
+                  <input
+                    id="fp-new-pass"
+                    type={fpShowPass ? 'text' : 'password'}
+                    required
+                    minLength={6}
+                    value={fpNewPassword}
+                    onChange={(e) => setFpNewPassword(e.target.value)}
+                    placeholder="At least 6 characters"
+                    className="syncra-input pr-10"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setFpShowPass((p) => !p)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                    aria-label="Toggle password visibility"
+                  >
+                    {fpShowPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
+              </div>
+
+              <div>
+                <label className="syncra-field-label" htmlFor="fp-confirm-pass">
+                  Confirm Password
+                </label>
+                <input
+                  id="fp-confirm-pass"
+                  type={fpShowPass ? 'text' : 'password'}
+                  required
+                  minLength={6}
+                  value={fpConfirmPassword}
+                  onChange={(e) => setFpConfirmPassword(e.target.value)}
+                  placeholder="Re-enter new password"
+                  className="syncra-input"
+                />
+              </div>
+
+              <button type="submit" disabled={fpLoading} className="syncra-btn-primary w-full">
+                {fpLoading ? 'Updating...' : 'Update Password'}
+              </button>
+            </form>
+          )}
+        </div>
+      </Modal>
     </div>
   );
 }

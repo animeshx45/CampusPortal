@@ -10,6 +10,10 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
+
+import java.sql.Time;
+import java.util.Random;
+
 @Service
 public class UsersService implements UserDetailsService {
     @Autowired
@@ -100,5 +104,65 @@ Campus Portal Team
                 user.getProfilePictureUrl()
         );
         return ResponseEntity.ok(safeUser);
+    }
+    public ResponseEntity<String> isEmailAlready(String email) {
+        if (email == null){
+            return ResponseEntity.ok().body("All Good");
+        }
+        Users users = userRepo.findByEmail(email);
+        if (users == null){
+            return ResponseEntity.ok().body("All good");
+        }
+        return ResponseEntity.badRequest().body("Email Already Exists");
+    }
+    private static int Otp = 0;
+    private static boolean flag = false;
+    private static  String useremail ;
+    public ResponseEntity<String> forgetPassword(String email) {
+        Users users = userRepo.findByEmailIgnoreCase(email.trim());
+        if (users == null){
+            return ResponseEntity.badRequest().body("Email Not Found");
+        }
+        useremail = users.getEmail();
+        flag = false;
+        Random random = new Random();
+        int OTP = random.nextInt(100000,999999);
+        Otp = OTP;
+        mailService.sendMail(email,"Reset Your CampusPortal Password","Hello,\n" +
+                "\n" +
+                "We received a request to reset your CampusPortal password.\n" +
+                "\n" +
+                "Your verification code is:\n" +
+                "\n" +
+                 OTP+
+                "\n" +
+                "If you didn't request this, please ignore this email.\n" +
+                "\n" +
+                "Best regards,\n" +
+                "CampusPortal Team");
+        return ResponseEntity.ok("Email Otp Sent");
+    }
+    public ResponseEntity<String> varefiyOtp(Integer otp) {
+        if (Otp == otp){
+            flag = true;
+            return ResponseEntity.ok("Otp Varefied");
+        }
+        flag = false;
+        return ResponseEntity.badRequest().body("OTP NOT VAREFIED");
+    }
+    public ResponseEntity<String> UpdatePassword(String newPassword) {
+        if (!flag || useremail == null) {
+            return ResponseEntity.badRequest().body("OTP is not verified");
+        }
+        Users users = userRepo.findByEmailIgnoreCase(useremail);
+        if (users == null) {
+            return ResponseEntity.badRequest().body("Email Not Found");
+        }
+        users.setPassword(encoder.encode(newPassword));
+        userRepo.save(users);
+        Otp = 0;
+        useremail = null;
+        flag = false;
+        return ResponseEntity.ok().body("Password Updated Go login");
     }
 }
