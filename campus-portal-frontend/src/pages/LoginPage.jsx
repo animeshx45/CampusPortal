@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Eye, EyeOff } from 'lucide-react';
 import { authApi } from '../api/endpoints';
@@ -31,13 +31,14 @@ export default function LoginPage() {
   const [forgotOpen, setForgotOpen] = useState(false);
   const [forgotStep, setForgotStep] = useState(1); // 1: email, 2: otp, 3: new password
   const [fpEmail, setFpEmail] = useState('');
-  const [fpOtp, setFpOtp] = useState('');
+  const [fpOtpDigits, setFpOtpDigits] = useState(['', '', '', '', '', '']);
   const [fpNewPassword, setFpNewPassword] = useState('');
   const [fpConfirmPassword, setFpConfirmPassword] = useState('');
   const [fpShowPass, setFpShowPass] = useState(false);
   const [fpLoading, setFpLoading] = useState(false);
   const [fpError, setFpError] = useState('');
   const [fpTimer, setFpTimer] = useState(0);
+  const fpOtpRefs = useRef([]);
 
   useEffect(() => {
     if (fpTimer <= 0) return undefined;
@@ -50,12 +51,42 @@ export default function LoginPage() {
   const openForgotModal = () => {
     setForgotStep(1);
     setFpEmail(email.trim());
-    setFpOtp('');
+    setFpOtpDigits(['', '', '', '', '', '']);
     setFpNewPassword('');
     setFpConfirmPassword('');
     setFpError('');
     setFpTimer(0);
     setForgotOpen(true);
+  };
+
+  const handleFpOtpChange = (index, rawValue) => {
+    const digit = rawValue.replace(/\D/g, '').slice(-1);
+    setFpOtpDigits((prev) => {
+      const next = [...prev];
+      next[index] = digit;
+      return next;
+    });
+    if (digit && index < 5) {
+      fpOtpRefs.current[index + 1]?.focus();
+    }
+  };
+
+  const handleFpOtpKeyDown = (index, e) => {
+    if (e.key === 'Backspace' && !fpOtpDigits[index] && index > 0) {
+      fpOtpRefs.current[index - 1]?.focus();
+    }
+  };
+
+  const handleFpOtpPaste = (e) => {
+    const pasted = e.clipboardData.getData('text').replace(/\D/g, '').slice(0, 6);
+    if (!pasted) return;
+    e.preventDefault();
+    const next = ['', '', '', '', '', ''];
+    for (let i = 0; i < pasted.length; i += 1) {
+      next[i] = pasted[i];
+    }
+    setFpOtpDigits(next);
+    fpOtpRefs.current[Math.min(pasted.length, 5)]?.focus();
   };
 
   const handleSendResetOtp = async (e) => {
@@ -67,8 +98,10 @@ export default function LoginPage() {
     try {
       await authApi.forgotPasswordSend(targetEmail);
       setForgotStep(2);
+      setFpOtpDigits(['', '', '', '', '', '']);
       setFpTimer(120);
       toast.success('OTP sent to your email.');
+      setTimeout(() => fpOtpRefs.current[0]?.focus(), 80);
     } catch (err) {
       setFpError(getErrMsg(err, 'Could not send OTP. Check your email.'));
     } finally {
@@ -77,8 +110,8 @@ export default function LoginPage() {
   };
 
   const handleVerifyResetOtp = async (e) => {
-    e.preventDefault();
-    const cleanOtp = fpOtp.trim();
+    e?.preventDefault();
+    const cleanOtp = fpOtpDigits.join('');
     if (!/^\d{6}$/.test(cleanOtp)) {
       setFpError('Enter the 6-digit OTP sent to your email.');
       return;
@@ -293,15 +326,15 @@ export default function LoginPage() {
       <Modal
         isOpen={forgotOpen}
         onClose={() => !fpLoading && setForgotOpen(false)}
-        title="Reset Password"
+        title={forgotStep === 2 ? 'Verify your email' : 'Reset Password'}
         subtitle={
           forgotStep === 1
             ? 'Enter your registered email to receive a 6-digit OTP.'
             : forgotStep === 2
-            ? `Enter the OTP sent to ${fpEmail}`
+            ? `Enter the 6-digit code sent to ${fpEmail}`
             : 'Choose a new password for your account.'
         }
-        maxWidth="max-w-sm"
+        maxWidth={forgotStep === 2 ? 'max-w-md' : 'max-w-sm'}
       >
         <div className="space-y-4">
           {fpError && (
@@ -333,54 +366,64 @@ export default function LoginPage() {
           )}
 
           {forgotStep === 2 && (
-            <form onSubmit={handleVerifyResetOtp} className="space-y-3.5">
-              <div>
-                <label className="syncra-field-label" htmlFor="fp-otp">
-                  6-Digit OTP
-                </label>
-                <input
-                  id="fp-otp"
-                  type="text"
-                  inputMode="numeric"
-                  maxLength={6}
-                  required
-                  value={fpOtp}
-                  onChange={(e) => setFpOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
-                  placeholder="Enter 6-digit OTP"
-                  className="syncra-input text-center tracking-[0.25em] font-semibold"
-                />
+            <form onSubmit={handleVerifyResetOtp} className="space-y-5 py-1">
+              <div className="grid grid-cols-6 gap-2.5" onPaste={handleFpOtpPaste}>
+                {fpOtpDigits.map((digit, index) => (
+                  <input
+                    key={index}
+                    id={`forgot-otp-${index}`}
+                    ref={(el) => {
+                      fpOtpRefs.current[index] = el;
+                    }}
+                    type="text"
+                    inputMode="numeric"
+                    maxLength={1}
+                    value={digit}
+                    onChange={(e) => handleFpOtpChange(index, e.target.value)}
+                    onKeyDown={(e) => handleFpOtpKeyDown(index, e)}
+                    aria-label={`OTP digit ${index + 1}`}
+                    className="syncra-input !h-12 !px-0 text-center font-mono !text-[18px] font-semibold"
+                  />
+                ))}
               </div>
 
-              <div className="flex items-center justify-between text-[12px] text-zinc-500 dark:text-zinc-400">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setForgotStep(1);
-                    setFpError('');
-                  }}
-                  className="hover:underline cursor-pointer"
-                >
-                  Change email
-                </button>
-                {fpTimer > 0 ? (
-                  <span>
-                    Resend in {Math.floor(fpTimer / 60)}:{String(fpTimer % 60).padStart(2, '0')}
-                  </span>
-                ) : (
+              <div className="flex items-center justify-between pt-1">
+                <div className="flex items-center gap-3">
+                  {fpTimer > 0 ? (
+                    <span className="text-[12px] text-zinc-500 dark:text-zinc-400 tabular-nums">
+                      Resend in {Math.floor(fpTimer / 60)}:{String(fpTimer % 60).padStart(2, '0')}
+                    </span>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={handleSendResetOtp}
+                      disabled={fpLoading}
+                      className="text-[12px] font-semibold text-zinc-950 dark:text-white hover:underline cursor-pointer"
+                    >
+                      {fpLoading ? 'Sending...' : 'Resend OTP'}
+                    </button>
+                  )}
+
                   <button
                     type="button"
-                    onClick={handleSendResetOtp}
-                    disabled={fpLoading}
-                    className="font-medium text-zinc-950 dark:text-white hover:underline cursor-pointer"
+                    onClick={() => {
+                      setForgotStep(1);
+                      setFpError('');
+                    }}
+                    className="text-[12px] text-zinc-500 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white hover:underline cursor-pointer"
                   >
-                    Resend OTP
+                    Change email
                   </button>
-                )}
-              </div>
+                </div>
 
-              <button type="submit" disabled={fpLoading} className="syncra-btn-primary w-full">
-                {fpLoading ? 'Verifying...' : 'Verify OTP'}
-              </button>
+                <button
+                  type="submit"
+                  disabled={fpLoading || fpOtpDigits.join('').length !== 6}
+                  className="syncra-btn-primary px-4 text-[12.5px]"
+                >
+                  {fpLoading ? 'Verifying...' : 'Verify OTP'}
+                </button>
+              </div>
             </form>
           )}
 
