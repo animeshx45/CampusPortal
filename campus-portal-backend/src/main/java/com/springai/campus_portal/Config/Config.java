@@ -44,7 +44,7 @@ public class Config {
                 .csrf(AbstractHttpConfigurer::disable)
                 .cors(Customizer.withDefaults())
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/api/auth/login", "/api/auth/login/forgotPassword/**", "/api/auth/register", "/api/auth/sendOtp/**", "/api/auth/verifyOtp/**", "/login/**", "/oauth2/**", "/error").permitAll()
+                        .requestMatchers("/api/auth/login", "/api/auth/login/forgotPassword/**", "/api/auth/register", "/api/auth/register/**", "/api/auth/sendOtp/**", "/api/auth/verifyOtp/**", "/login/**", "/oauth2/**", "/error").permitAll()
                         .anyRequest()
                         .authenticated()
                 )

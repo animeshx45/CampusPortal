@@ -214,7 +214,6 @@ public class Contollers {
         return ResponseEntity.ok("Calender Uploaded");
     }
     @PostMapping("/api/auth/register/{email}")
-    @PreAuthorize("hasAnyRole('TNP','CLUB_COORDINATOR','ADMIN','STUDENT')")
     public ResponseEntity<String> isAlreadyEmail(@PathVariable String email){
         return usersService.isEmailAlready(email);
     }

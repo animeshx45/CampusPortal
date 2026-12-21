@@ -24,6 +24,8 @@ export default function RegisterPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
+  const [emailExistsError, setEmailExistsError] = useState('');
+  const [checkingEmail, setCheckingEmail] = useState(false);
   const otpRefs = useRef([]);
 
   useEffect(() => {
@@ -40,6 +42,38 @@ export default function RegisterPage() {
     return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
   };
 
+  useEffect(() => {
+    const email = form.email.trim();
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      setEmailExistsError('');
+      setCheckingEmail(false);
+      return undefined;
+    }
+
+    let cancelled = false;
+    const timer = setTimeout(async () => {
+      setCheckingEmail(true);
+      try {
+        await authApi.checkEmail(email);
+        if (!cancelled) setEmailExistsError('');
+      } catch (err) {
+        if (!cancelled && err.response?.status === 400) {
+          const msg =
+            (typeof err.response?.data === 'string' ? err.response.data : err.response?.data?.message) ||
+            'Email already exists. Please sign in instead.';
+          setEmailExistsError(msg);
+        }
+      } finally {
+        if (!cancelled) setCheckingEmail(false);
+      }
+    }, 450);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [form.email]);
+
   const handleChange = (field, value) => {
     setForm((prev) => ({ ...prev, [field]: value }));
     if (field === 'email') {
@@ -48,6 +82,7 @@ export default function RegisterPage() {
       setOtpDigits(['', '', '', '', '', '']);
       setResendSeconds(0);
       setOtpNotice('');
+      setEmailExistsError('');
     }
   };
 
@@ -87,10 +122,15 @@ export default function RegisterPage() {
       setError('Enter a valid email first.');
       return;
     }
+    if (emailExistsError) {
+      setError(emailExistsError);
+      return;
+    }
     setError('');
     setOtpNotice('');
     setSendingOtp(true);
     try {
+      await authApi.checkEmail(email);
       await authApi.sendOtp(email);
       setOtpSent(true);
       setOtpVerified(false);
@@ -258,7 +298,7 @@ export default function RegisterPage() {
                       <button
                         type="button"
                         onClick={handleSendOtp}
-                        disabled={sendingOtp || !form.email.trim() || resendSeconds > 0}
+                        disabled={sendingOtp || checkingEmail || Boolean(emailExistsError) || !form.email.trim() || resendSeconds > 0}
                         className="syncra-btn-secondary h-9 px-3 text-[12px] whitespace-nowrap inline-flex items-center gap-1.5"
                       >
                         <Mail className="w-3.5 h-3.5" />
@@ -273,6 +313,14 @@ export default function RegisterPage() {
                     </div>
                   )}
                 </div>
+                {emailExistsError && (
+                  <p className="text-[12px] text-rose-600 dark:text-rose-400 mt-1.5">
+                    {emailExistsError}{' '}
+                    <Link to="/login" className="font-medium underline">
+                      Sign in
+                    </Link>
+                  </p>
+                )}
                 {otpNotice && (
                   <p className="text-[12px] text-emerald-600 dark:text-emerald-400 mt-1.5">
                     {otpNotice}

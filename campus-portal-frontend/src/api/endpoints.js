@@ -6,6 +6,7 @@ import axiosClient, { API_BASE_URL } from './axiosClient';
 export const API_URLS = {
   AUTH: {
     REGISTER: '/api/auth/register',
+    CHECK_EMAIL: (email) => `/api/auth/register/${encodeURIComponent(email)}`,
     LOGIN: '/api/auth/login',
     ME: '/api/auth/me',
     PROFILE: '/api/auth/profile',
@@ -83,6 +84,7 @@ export const API_URLS = {
 
 export const authApi = {
   register: (userPayload) => axiosClient.post(API_URLS.AUTH.REGISTER, userPayload),
+  checkEmail: (email) => axiosClient.post(API_URLS.AUTH.CHECK_EMAIL(email)),
   login: (credentials) => axiosClient.post(API_URLS.AUTH.LOGIN, credentials),
   getMe: () => axiosClient.get(API_URLS.AUTH.ME),
   updateProfile: (profilePayload) => axiosClient.put(API_URLS.AUTH.PROFILE, profilePayload),

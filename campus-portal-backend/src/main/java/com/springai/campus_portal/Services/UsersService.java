@@ -111,10 +111,10 @@ public class UsersService implements UserDetailsService {
     }
 
     public ResponseEntity<String> isEmailAlready(String email) {
-        if (email == null) {
+        if (email == null || email.trim().isEmpty()) {
             return ResponseEntity.ok().body("All Good");
         }
-        Users users = userRepo.findByEmail(email);
+        Users users = userRepo.findByEmailIgnoreCase(email.trim());
         if (users == null) {
             return ResponseEntity.ok().body("All good");
         }
