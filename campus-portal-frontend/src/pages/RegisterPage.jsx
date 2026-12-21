@@ -339,8 +339,8 @@ export default function RegisterPage() {
                     <label className="syncra-field-label">Graduation Year</label>
                     <input
                       type="number"
-                      min="2024"
-                      max="2032"
+                      min="2000"
+                      max="2035"
                       required
                       value={form.graduation_year}
                       onChange={(e) => handleChange('graduation_year', e.target.value)}

@@ -275,7 +275,7 @@ export default function ProfileSettingsPage() {
                   <label className="syncra-field-label">Graduation Year</label>
                   <input
                     type="number"
-                    min="2024"
+                    min="2000"
                     max="2035"
                     value={graduationYear}
                     onChange={(e) => setGraduationYear(e.target.value)}
