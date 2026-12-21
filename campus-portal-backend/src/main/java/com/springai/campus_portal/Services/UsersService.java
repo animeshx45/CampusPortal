@@ -25,50 +25,52 @@ public class UsersService implements UserDetailsService {
     private BCryptPasswordEncoder encoder = new BCryptPasswordEncoder(12);
     @Autowired
     private UserRepo userRepo;
+
     @Override
     public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
         Users existinguser = userRepo.findByEmailIgnoreCase((email));
-        if (existinguser == null){
-            throw  new UsernameNotFoundException("User not Found 404!");
+        if (existinguser == null) {
+            throw new UsernameNotFoundException("User not Found 404!");
         }
         return new PrincipalUsers(existinguser);
     }
+
     public ResponseEntity<?> register(Users users) {
-        if(userRepo.findByEmailIgnoreCase(users.getEmail()) != null){
+        if (userRepo.findByEmailIgnoreCase(users.getEmail()) != null) {
             return ResponseEntity.badRequest().body("Email already Exists");
-        }
-        else{
-            if (!otpService.flag){
+        } else {
+            if (!otpService.flag) {
                 return ResponseEntity.badRequest().body("OTP IS NOT Verified");
             }
-            if (users.getRole() == null){
+            if (users.getRole() == null) {
                 users.setRole(Role.STUDENT);
             }
             users.setPassword(encoder.encode(users.getPassword()));
             userRepo.save(users);
-            mailService.sendMail(users.getEmail(),"Welcome to Campus Portal!","""
-Hello,
-
-Welcome to Campus Portal!
-
-We're excited to have you join our community. Your account has been successfully created and you can now access the platform.
-
-With Campus Portal, you can:
-• Discover and register for campus events
-• Stay updated with placement opportunities
-• Connect with college clubs and activities
-• Receive important announcements and notifications
-
-We look forward to helping you make the most of your campus experience.
-
-If you did not create this account, please contact our support team immediately.
-
-Best Regards,
-Campus Portal Team
-""");
+            mailService.sendMail(users.getEmail(), "Welcome to Campus Portal!", """
+                    Hello,
+                    
+                    Welcome to Campus Portal!
+                    
+                    We're excited to have you join our community. Your account has been successfully created and you can now access the platform.
+                    
+                    With Campus Portal, you can:
+                    • Discover and register for campus events
+                    • Stay updated with placement opportunities
+                    • Connect with college clubs and activities
+                    • Receive important announcements and notifications
+                    
+                    We look forward to helping you make the most of your campus experience.
+                    
+                    If you did not create this account, please contact our support team immediately.
+                    
+                    Best Regards,
+                    Campus Portal Team
+                    """);
         }
         return ResponseEntity.ok().body(users);
     }
+
     public ResponseEntity<Users> updateProfil(Users users) {
         Users existingUsers = userRepo.findByEmailIgnoreCase(users.getEmail());
         existingUsers.setName(users.getName());
@@ -78,16 +80,18 @@ Campus Portal Team
         userRepo.save(existingUsers);
         return ResponseEntity.ok().body(existingUsers);
     }
-    public ResponseEntity<String> updatePassword(Users users,String password,String newpassword) {
+
+    public ResponseEntity<String> updatePassword(Users users, String password, String newpassword) {
         Users users1 = userRepo.findByEmailIgnoreCase(users.getEmail());
         boolean Matches = encoder.matches(password, users1.getPassword());
-        if (Matches){
+        if (Matches) {
             users1.setPassword(encoder.encode(newpassword));
             userRepo.save(users1);
             return ResponseEntity.ok("Password Updated Scussfully");
         }
         return ResponseEntity.badRequest().body("OldPassword is Incorrect");
     }
+
     public ResponseEntity<?> getProfil(String email) {
         Users user = userRepo.findByEmailIgnoreCase(email);
         if (user == null) {
@@ -105,36 +109,39 @@ Campus Portal Team
         );
         return ResponseEntity.ok(safeUser);
     }
+
     public ResponseEntity<String> isEmailAlready(String email) {
-        if (email == null){
+        if (email == null) {
             return ResponseEntity.ok().body("All Good");
         }
         Users users = userRepo.findByEmail(email);
-        if (users == null){
+        if (users == null) {
             return ResponseEntity.ok().body("All good");
         }
         return ResponseEntity.badRequest().body("Email Already Exists");
     }
+
     private static int Otp = 0;
     private static boolean flag = false;
-    private static  String useremail ;
+    private static String useremail;
+
     public ResponseEntity<String> forgetPassword(String email) {
-        Users users = userRepo.findByEmailIgnoreCase(email.trim());
-        if (users == null){
+        Users users = userRepo.findByEmailIgnoreCase(email);
+        if (users == null) {
             return ResponseEntity.badRequest().body("Email Not Found");
         }
         useremail = users.getEmail();
         flag = false;
         Random random = new Random();
-        int OTP = random.nextInt(100000,999999);
+        int OTP = random.nextInt(100000, 999999);
         Otp = OTP;
-        mailService.sendMail(email,"Reset Your CampusPortal Password","Hello,\n" +
+        mailService.sendMail(email, "Reset Your CampusPortal Password", "Hello,\n" +
                 "\n" +
                 "We received a request to reset your CampusPortal password.\n" +
                 "\n" +
                 "Your verification code is:\n" +
                 "\n" +
-                 OTP+
+                OTP +
                 "\n" +
                 "If you didn't request this, please ignore this email.\n" +
                 "\n" +
@@ -143,7 +150,7 @@ Campus Portal Team
         return ResponseEntity.ok("Email Otp Sent");
     }
     public ResponseEntity<String> varefiyOtp(Integer otp) {
-        if (Otp == otp){
+        if (Otp == otp) {
             flag = true;
             return ResponseEntity.ok("Otp Varefied");
         }
@@ -151,18 +158,18 @@ Campus Portal Team
         return ResponseEntity.badRequest().body("OTP NOT VAREFIED");
     }
     public ResponseEntity<String> UpdatePassword(String newPassword) {
-        if (!flag || useremail == null) {
-            return ResponseEntity.badRequest().body("OTP is not verified");
+        if (flag && useremail != null) {
+            Users users = userRepo.findByEmailIgnoreCase(useremail);
+            if (users == null) {
+                return ResponseEntity.badRequest().body("Email Not Found");
+            }
+            users.setPassword(encoder.encode(newPassword));
+            userRepo.save(users);
+            Otp = 0;
+            useremail = null;
+            flag = false;
+            return ResponseEntity.ok().body("Password Updated Go login");
         }
-        Users users = userRepo.findByEmailIgnoreCase(useremail);
-        if (users == null) {
-            return ResponseEntity.badRequest().body("Email Not Found");
-        }
-        users.setPassword(encoder.encode(newPassword));
-        userRepo.save(users);
-        Otp = 0;
-        useremail = null;
-        flag = false;
-        return ResponseEntity.ok().body("Password Updated Go login");
+        return ResponseEntity.badRequest().body("OTP IS not varefied");
     }
 }
