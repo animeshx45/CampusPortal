@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://campusportal.me/sitemap.xml
+Sitemap: https://www.campusportal.me/sitemap.xml
