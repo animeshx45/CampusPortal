@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { BookOpen, ExternalLink, ListVideo, Play, Search } from 'lucide-react';
 
-const CATEGORIES = ['All', 'DSA & Coding', 'Core CS', 'Web Dev', 'Aptitude & HR'];
+const CATEGORIES = ['All', 'DSA & Coding', 'System Design', 'Core CS', 'Web Dev', 'Aptitude & HR'];
 
 const PLAYLIST_RESOURCES = [
   {
@@ -39,6 +39,24 @@ const PLAYLIST_RESOURCES = [
     category: 'DSA & Coding',
     url: 'https://www.youtube.com/playlist?list=PLWKjhJtqVAbnqBxcdjVGgT3uVR10bzTEB',
     thumbnail: 'https://i.ytimg.com/vi/eWRfhZUzrAc/hqdefault.jpg',
+  },
+  {
+    id: 'lld',
+    subject: 'Low-Level Design (LLD)',
+    title: 'System Design Full Course (LLD)',
+    channel: 'Coder Army',
+    category: 'System Design',
+    url: 'https://www.youtube.com/playlist?list=PLQEaRBV9gAFvzp6XhcNFpk1WdOcyVo9qT',
+    thumbnail: 'https://i.ytimg.com/vi/AK0hu0Zxua4/hqdefault.jpg',
+  },
+  {
+    id: 'hld',
+    subject: 'High-Level Design (HLD)',
+    title: 'System Design Playlist (HLD)',
+    channel: 'Gaurav Sen',
+    category: 'System Design',
+    url: 'https://www.youtube.com/playlist?list=PLMCXHnjXnTnvo6alSjVkgxV-VH6EPyvoX',
+    thumbnail: 'https://i.ytimg.com/vi/SqcXvc3ZmRU/hqdefault.jpg',
   },
   {
     id: 'os',
