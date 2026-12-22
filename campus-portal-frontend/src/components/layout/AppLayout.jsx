@@ -3,6 +3,7 @@ import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import {
   BarChart3,
   Bell,
+  BookOpen,
   Briefcase,
   CalendarDays,
   ChevronDown,
@@ -37,6 +38,7 @@ const NAV_ITEMS = [
   { to: '/placements', label: 'Placements', icon: Briefcase, tourId: 'placements' },
   { to: '/placement-statistics', label: 'Stats', icon: BarChart3, tourId: 'stats' },
   { to: '/community', label: 'Community', icon: MessageSquare, tourId: 'community' },
+  { to: '/resources', label: 'Resources', icon: BookOpen },
 ];
 
 export default function AppLayout() {
