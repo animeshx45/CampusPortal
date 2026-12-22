@@ -39,7 +39,7 @@ public class UsersService implements UserDetailsService {
         if (userRepo.findByEmailIgnoreCase(users.getEmail()) != null) {
             return ResponseEntity.badRequest().body("Email already Exists");
         } else {
-            if (!otpService.flag) {
+            if (!otpService.isVerified(users.getEmail())) {
                 return ResponseEntity.badRequest().body("OTP IS NOT Verified");
             }
             if (users.getRole() == null) {
@@ -47,6 +47,7 @@ public class UsersService implements UserDetailsService {
             }
             users.setPassword(encoder.encode(users.getPassword()));
             userRepo.save(users);
+            otpService.clearOtp(users.getEmail());
             mailService.sendMail(users.getEmail(), "Welcome to Campus Portal!", """
                     Hello,
                     
