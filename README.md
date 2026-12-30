@@ -1,5 +1,5 @@
-<p align="left">
-  <img src=".github/campusportal-banner.png" alt="CampusPortal — Campus Events & Placement System" width="760" />
+<p align="center">
+  <img src=".github/campusportal-banner.png" alt="CampusPortal — Campus Events & Placement System" width="100%" />
 </p>
 
 [![Live Demo](https://img.shields.io/badge/Live-campusportal.me-10B981?style=flat-square)](https://www.campusportal.me)
