@@ -12,6 +12,8 @@ import java.util.List;
 @Service
 public class EventsService {
     @Autowired
+    private SSEService sseService;
+    @Autowired
     private UserRepo userRepo;
     @Autowired
     private MailService mailService;
@@ -46,6 +48,7 @@ public class EventsService {
                             "Regards,\n" +
                             events.getClub().getName());
         }
+        sseService.sendNotification("New Events Announced");
         return "All good";
     }
     @CacheEvict(value = {"Events", "EventsByCategory", "EventsSearch"}, allEntries = true)

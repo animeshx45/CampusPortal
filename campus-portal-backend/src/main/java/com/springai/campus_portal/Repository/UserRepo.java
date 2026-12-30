@@ -10,4 +10,6 @@ public interface UserRepo extends JpaRepository<Users,String> {
     void deleteByEmail(String email);
 
     Users findByPassword(String password);
+
+    Users findByEmailIgnoreCase(String email);
 }

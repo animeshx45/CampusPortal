@@ -10,10 +10,13 @@ import java.util.List;
 @Service
 public class ClubsService {
     @Autowired
+    private SSEService sseService;
+    @Autowired
     private ClubsRepo clubsRepo;
     @CacheEvict(value = {"Clubs", "ClubsSearch"}, allEntries = true)
     public Clubs addClubs(Clubs clubs) {
         Clubs clubsadded = clubsRepo.save(clubs);
+        sseService.sendNotification("New Club Added");
         return clubsadded;
     }
     @Cacheable(value = "Clubs")

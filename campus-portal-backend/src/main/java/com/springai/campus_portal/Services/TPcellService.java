@@ -12,6 +12,8 @@ import java.util.Optional;
 @Service
 public class TPcellService {
     @Autowired
+    private SSEService sseService;
+    @Autowired
     private UserRepo userRepo;
     @Autowired
     private MailService mailService;
@@ -39,6 +41,7 @@ public class TPcellService {
                     "Regards,  \n" +
                     "Training & Placement Cell");
         };
+        sseService.sendNotification("New Placement Drive Added");
     }
     @CacheEvict(value = {"TNPList", "TNP"}, allEntries = true)
     public TPcell update(TPcell tPcell, Long id) {

@@ -11,9 +11,12 @@ import java.util.Optional;
 @Service
 public class PlacmentStacticsService {
     @Autowired
+    private SSEService sseService;
+    @Autowired
     public PlacmentStacticsRepo placmentStacticsRepo;
     @CacheEvict(value = "Stactics",allEntries = true)
     public PlacementsStactics addplacmentStactics(PlacementsStactics placementsStactics) {
+        sseService.sendNotification("Placment Stacticts Updated");
         return placmentStacticsRepo.save(placementsStactics);
     }
     @Cacheable(value = "Stactics")
