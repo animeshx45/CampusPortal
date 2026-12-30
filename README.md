@@ -1,20 +1,18 @@
-<div align="center">
+<p align="left">
+  <img src=".github/campusportal-banner.png" alt="CampusPortal — Campus Events & Placement System" width="760" />
+</p>
 
-<img src="campus-portal-frontend/public/og-logo.png" alt="CampusPortal Logo" width="88" height="88" />
+[![Live Demo](https://img.shields.io/badge/Live-campusportal.me-10B981?style=flat-square)](https://www.campusportal.me)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=flat-square)](LICENSE)
+[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg?style=flat-square)](CONTRIBUTING.md)
+[![Issues](https://img.shields.io/github/issues/animeshx45/CampusPortal?style=flat-square)](https://github.com/animeshx45/CampusPortal/issues)
+[![Stars](https://img.shields.io/github/stars/animeshx45/CampusPortal?style=flat-square)](https://github.com/animeshx45/CampusPortal/stargazers)
 
-# CampusPortal
+## 👋 Welcome to the CampusPortal GitHub!
 
-**Open-source Campus Events, Placement Management & Student Community Platform**
+CampusPortal is an open-source campus events & placement platform bringing students, clubs, and T&P teams together!
 
-[![Live Demo](https://img.shields.io/badge/Live-campusportal.me-10B981?style=for-the-badge)](https://www.campusportal.me)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](LICENSE)
-[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg?style=for-the-badge)](CONTRIBUTING.md)
-[![Issues](https://img.shields.io/github/issues/animeshx45/CampusPortal?style=for-the-badge)](https://github.com/animeshx45/CampusPortal/issues)
-[![Stars](https://img.shields.io/github/stars/animeshx45/CampusPortal?style=for-the-badge)](https://github.com/animeshx45/CampusPortal/stargazers)
-
-[Live Portal](https://www.campusportal.me) · [Report a Bug](https://github.com/animeshx45/CampusPortal/issues/new?template=bug_report.md) · [Request a Feature](https://github.com/animeshx45/CampusPortal/issues/new?template=feature_request.md) · [Contributing Guide](CONTRIBUTING.md)
-
-</div>
+[Join our open source community today!](CONTRIBUTING.md) · [Live Portal](https://www.campusportal.me) · [Report a Bug](https://github.com/animeshx45/CampusPortal/issues/new?template=bug_report.md) · [Request a Feature](https://github.com/animeshx45/CampusPortal/issues/new?template=feature_request.md)
 
 ---
 
